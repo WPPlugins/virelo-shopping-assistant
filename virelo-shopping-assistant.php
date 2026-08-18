@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Virelo – Shopping Assistant for WooCommerce
  * Description:       Conversational, natural-language product finder for WooCommerce stores.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.7
  * Requires PHP:      8.1
  * WC requires at least: 8.0
@@ -21,7 +21,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'VIRELO_VERSION', '1.0.0' );
+define( 'VIRELO_VERSION', '1.0.1' );
 define( 'VIRELO_PLUGIN_FILE', __FILE__ );
 define( 'VIRELO_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'VIRELO_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
