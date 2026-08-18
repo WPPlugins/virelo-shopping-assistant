@@ -1,0 +1,25 @@
+{
+  "apiVersion": 3,
+  "name": "virelo/assistant",
+  "title": "Virelo",
+  "category": "woocommerce",
+  "icon": "format-chat",
+  "description": "Add a Virelo search bar, Ask Virelo button, chat panel, or floating bubble anywhere.",
+  "keywords": ["woocommerce", "ai", "chat", "assistant", "search", "virelo"],
+  "supports": {
+    "html": false,
+    "align": ["wide", "full"]
+  },
+  "attributes": {
+    "type": {
+      "type": "string",
+      "default": "panel"
+    },
+    "label": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "textdomain": "virelo-shopping-assistant",
+  "editorScript": "file:./editor.js"
+}
