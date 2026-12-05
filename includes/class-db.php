@@ -25,6 +25,7 @@ class Virelo_DB {
 		'query_log'     => 'virelo_query_log',
 		'click_log'     => 'virelo_click_log',
 		'rate_limits'   => 'virelo_rate_limits',
+		'daily'         => 'virelo_daily',
 	);
 
 	/**

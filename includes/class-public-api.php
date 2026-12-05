@@ -1,49 +1,41 @@
 <?php
 /**
- * Optional outbound webhook for query events.
+ * Explicitly enabled outbound integration. No session identifiers or messages.
  *
  * @package Virelo
  */
 
 defined( 'ABSPATH' ) || exit;
-
 /**
- * Public API helpers (webhook).
+ * Provides the Virelo service interface.
  */
 class Virelo_Public_API {
 
 	/**
-	 * POST anonymized payload to configured webhook URL.
+	 * Maybe send webhook.
 	 *
-	 * @param array $payload Query result payload.
+	 * @param array $payload Payload.
 	 */
 	public static function maybe_send_webhook( array $payload ): void {
-		$url = trim( (string) Virelo_Settings::get( 'webhook_url', '' ) );
-		if ( '' === $url || ! wp_http_validate_url( $url ) || Virelo_Installer::is_blocked_url( $url ) ) {
+		$url = (string) Virelo_Settings::get( 'webhook_url', '' );
+		if ( '1' !== Virelo_Settings::get( 'webhook_enabled' ) || ! $url || Virelo_Installer::is_blocked_url( $url ) ) {
 			return;
 		}
-
-		$body = array(
-			'event'         => 'virelo.query_completed',
-			'session_token' => substr( (string) ( $payload['session_token'] ?? '' ), 0, 8 ) . '…',
-			'product_ids'   => array_map(
-				static function ( $p ) {
-					return (int) ( $p['id'] ?? 0 );
-				},
-				$payload['products'] ?? array()
-			),
-			'product_count' => count( $payload['products'] ?? array() ),
-			'ab_variant'    => $payload['ab_variant'] ?? 'control',
-			'timestamp'     => gmdate( 'c' ),
-		);
-
 		wp_safe_remote_post(
 			$url,
 			array(
-				'timeout'  => 5,
-				'blocking' => false,
-				'headers'  => array( 'Content-Type' => 'application/json' ),
-				'body'     => wp_json_encode( $body ),
+				'timeout'     => 5,
+				'redirection' => 0,
+				'blocking'    => false,
+				'headers'     => array( 'Content-Type' => 'application/json' ),
+				'body'        => wp_json_encode(
+					array(
+						'event'         => 'virelo.query_completed',
+						'product_ids'   => array_column( $payload['products'] ?? array(), 'id' ),
+						'product_count' => count( $payload['products'] ?? array() ),
+						'timestamp'     => gmdate( 'c' ),
+					)
+				),
 			)
 		);
 	}

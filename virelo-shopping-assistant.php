@@ -2,11 +2,11 @@
 /**
  * Plugin Name:       Virelo – Shopping Assistant for WooCommerce
  * Description:       Conversational, natural-language product finder for WooCommerce stores.
- * Version:           1.0.1
+ * Version:           2.0.0
  * Requires at least: 6.7
  * Requires PHP:      8.1
  * WC requires at least: 8.0
- * WC tested up to:   9.9
+ * WC tested up to:   11.3.1
  * Author:            Aamir Iqbal Khan
  * Author URI:        https://github.com/AmirIqbalKhan
  * License:           GPL-2.0-or-later
@@ -21,7 +21,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'VIRELO_VERSION', '1.0.1' );
+define( 'VIRELO_VERSION', '2.0.0' );
 define( 'VIRELO_PLUGIN_FILE', __FILE__ );
 define( 'VIRELO_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'VIRELO_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -30,14 +30,14 @@ define( 'VIRELO_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 /**
  * Autoload plugin classes from includes/.
  *
- * @param string $class Class name.
+ * @param string $class_name Class name.
  */
-function virelo_autoload( string $class ): void {
-	if ( ! str_starts_with( $class, 'Virelo_' ) ) {
+function virelo_autoload( string $class_name ): void {
+	if ( ! str_starts_with( $class_name, 'Virelo_' ) ) {
 		return;
 	}
 
-	$relative = substr( $class, strlen( 'Virelo_' ) );
+	$relative = substr( $class_name, strlen( 'Virelo_' ) );
 	$slug     = strtolower( str_replace( '_', '-', $relative ) );
 	$file     = VIRELO_PLUGIN_DIR . 'includes/class-' . $slug . '.php';
 
@@ -73,7 +73,7 @@ function virelo_requirements_met(): bool {
 		return false;
 	}
 
-	if ( ! class_exists( 'WooCommerce' ) ) {
+	if ( ! class_exists( 'WooCommerce' ) || ! defined( 'WC_VERSION' ) || version_compare( WC_VERSION, '8.0', '<' ) ) {
 		return false;
 	}
 
@@ -109,7 +109,7 @@ function virelo_init(): void {
 	Virelo_REST::init();
 	Virelo_Widget::init();
 	Virelo_Analytics::init();
-	Virelo_Insights::init();
+	Virelo_Agency::init();
 	Virelo_Privacy::init();
 }
 add_action( 'plugins_loaded', 'virelo_init' );

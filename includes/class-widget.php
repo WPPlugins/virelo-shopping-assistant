@@ -91,7 +91,7 @@ class Virelo_Widget {
 		if ( is_admin() || ! self::widgets_enabled() ) {
 			return false;
 		}
-		return '1' === (string) Virelo_Settings::get( 'show_floating', '1' );
+		return '1' === (string) Virelo_Settings::get( 'show_floating', '1' ) && 'embedded' !== Virelo_Settings::get( 'placement_mode' );
 	}
 
 	/**
@@ -137,78 +137,109 @@ class Virelo_Widget {
 			return;
 		}
 		self::$enqueued = true;
-
-		$title = (string) Virelo_Settings::get( 'widget_title', '' );
-		if ( '' === $title ) {
-			$title = __( 'Virelo', 'virelo-shopping-assistant' );
+		wp_enqueue_style( 'virelo-launcher', VIRELO_PLUGIN_URL . 'assets/css/launcher.css', array(), VIRELO_VERSION );
+		wp_enqueue_script( 'virelo-widget', VIRELO_PLUGIN_URL . 'assets/js/widget.js', array(), VIRELO_VERSION, true );
+		$title     = (string) Virelo_Settings::get( 'widget_title' );
+		$questions = Virelo_Settings::get( 'starter_questions', array() );
+		if ( ! $questions ) {
+			$terms = get_terms(
+				array(
+					'taxonomy'   => 'product_cat',
+					'hide_empty' => true,
+					'number'     => 4,
+					'orderby'    => 'count',
+					'order'      => 'DESC',
+				)
+			);
+			if ( ! is_wp_error( $terms ) ) {
+				foreach ( $terms as $term ) {
+					$questions[] = $term->name;
+				}
+			}
 		}
-
-		wp_enqueue_style(
-			'virelo-widget',
-			VIRELO_PLUGIN_URL . 'assets/css/widget.css',
-			array(),
-			VIRELO_VERSION
-		);
-
-		$accent = (string) Virelo_Settings::get( 'accent_color', '#0d9488' );
-		wp_add_inline_style( 'virelo-widget', ':root{--virelo-accent:' . esc_attr( $accent ) . ';}' );
-
-		wp_enqueue_script(
-			'virelo-widget',
-			VIRELO_PLUGIN_URL . 'assets/js/widget.js',
-			array(),
-			VIRELO_VERSION,
-			true
-		);
-
-		$symbol = function_exists( 'get_woocommerce_currency_symbol' ) ? get_woocommerce_currency_symbol() : '$';
-
 		wp_localize_script(
 			'virelo-widget',
 			'vireloWidget',
 			array(
-				'restUrl'      => esc_url_raw( rest_url( 'virelo/v1/query' ) ),
-				'clickUrl'     => esc_url_raw( rest_url( 'virelo/v1/click' ) ),
-				'ajaxUrl'      => esc_url_raw( home_url( '/' ) ),
-				'cartNonce'    => wp_create_nonce( 'wc_store_api' ),
-				'nonce'        => wp_create_nonce( 'wp_rest' ),
-				'currency'     => $symbol,
-				'showBranding' => '1' === (string) Virelo_Settings::get( 'show_branding', '0' ),
-				'accent'       => $accent,
-				'suggestions'  => array(
-					/* translators: %s: currency symbol */
-					sprintf( __( 'Under %s50', 'virelo-shopping-assistant' ), $symbol ),
-					__( 'Gift ideas', 'virelo-shopping-assistant' ),
-					__( 'Bestsellers', 'virelo-shopping-assistant' ),
-					__( 'Something new', 'virelo-shopping-assistant' ),
-				),
-				'i18n'         => array(
-					'title'             => $title,
-					'placeholder'       => __( 'Describe what you are looking for…', 'virelo-shopping-assistant' ),
-					'searchPlaceholder' => __( 'Ask Virelo — e.g. rain jacket under $80', 'virelo-shopping-assistant' ),
-					'send'              => __( 'Send', 'virelo-shopping-assistant' ),
-					'search'            => __( 'Search', 'virelo-shopping-assistant' ),
-					'askAi'             => __( 'Ask Virelo', 'virelo-shopping-assistant' ),
-					'empty'             => __( 'Tell me what you need — budget, occasion, or style. Tap a suggestion or type your own.', 'virelo-shopping-assistant' ),
-					'error'             => __( 'Something went wrong. Please try again.', 'virelo-shopping-assistant' ),
-					'thinking'          => __( 'Searching the catalog…', 'virelo-shopping-assistant' ),
-					'openLabel'         => __( 'Open Virelo', 'virelo-shopping-assistant' ),
-					'closeLabel'        => __( 'Close Virelo', 'virelo-shopping-assistant' ),
-					'poweredBy'         => __( 'Powered by Virelo', 'virelo-shopping-assistant' ),
-					'voice'             => __( 'Voice input', 'virelo-shopping-assistant' ),
-					'listening'         => __( 'Listening…', 'virelo-shopping-assistant' ),
-					'addToCart'         => __( 'Add to cart', 'virelo-shopping-assistant' ),
-					'adding'            => __( 'Adding…', 'virelo-shopping-assistant' ),
-					'added'             => __( 'Added to cart', 'virelo-shopping-assistant' ),
-					'viewProduct'       => __( 'View product', 'virelo-shopping-assistant' ),
-					'cartError'         => __( 'Could not add to cart. Open the product page instead.', 'virelo-shopping-assistant' ),
-					/* translators: %s: currency symbol */
-					'chipUnder'         => sprintf( __( 'Under %s50', 'virelo-shopping-assistant' ), $symbol ),
-					'chipGift'          => __( 'Gift ideas', 'virelo-shopping-assistant' ),
-					'chipPopular'       => __( 'Bestsellers', 'virelo-shopping-assistant' ),
-					'chipNew'           => __( 'Something new', 'virelo-shopping-assistant' ),
-				),
+				'url'          => rest_url( 'virelo/v1/' ),
+				'bootstrapUrl' => admin_url( 'admin-ajax.php?action=virelo_bootstrap' ),
+				'storeApi'     => rest_url( 'wc/store/v1/' ),
+				'moduleUrl'    => VIRELO_PLUGIN_URL . 'assets/js/storefront/main.js?v=' . VIRELO_VERSION,
+				'cssUrl'       => VIRELO_PLUGIN_URL . 'assets/css/widget.css?v=' . VIRELO_VERSION,
+				'title'        => $title ?: get_bloginfo( 'name' ),
+				'accent'       => Virelo_Settings::get( 'accent_color' ),
+				'ai'           => Virelo_Http_Client::ai_ready(),
+				'voice'        => '1' === Virelo_Settings::get( 'voice_enabled' ),
+				'showBranding' => '1' === Virelo_Settings::get( 'show_branding' ),
+				'suggestions'  => $questions,
+				'privacyUrl'   => get_privacy_policy_url(),
+				'contactUrl'   => Virelo_Settings::get( 'contact_url' ),
+				'cartUrl'      => wc_get_cart_url(),
+				'i18n'         => self::strings(),
 			)
+		);
+	}
+
+	/**
+	 * Strings.
+	 *
+	 * @return array Service result.
+	 */
+	public static function strings(): array {
+		return array(
+			'open'             => __( 'Shopping assistant', 'virelo-shopping-assistant' ),
+			'close'            => __( 'Close assistant', 'virelo-shopping-assistant' ),
+			'hello'            => __( 'What are you looking for?', 'virelo-shopping-assistant' ),
+			'intro'            => __( 'Tell me what matters: a budget, a size, or a good place to start.', 'virelo-shopping-assistant' ),
+			'eyebrow'          => __( 'A LITTLE HELP FINDING IT', 'virelo-shopping-assistant' ),
+			'placeholder'      => __( 'Describe what you need…', 'virelo-shopping-assistant' ),
+			'send'             => __( 'Send message', 'virelo-shopping-assistant' ),
+			'search'           => __( 'Search', 'virelo-shopping-assistant' ),
+			'privacy'          => __( 'Privacy', 'virelo-shopping-assistant' ),
+			'contact'          => __( 'Contact the store', 'virelo-shopping-assistant' ),
+			'ai'               => __( 'AI assisted · Live store facts', 'virelo-shopping-assistant' ),
+			'local'            => __( 'Local catalog search', 'virelo-shopping-assistant' ),
+			'disclosure'       => __( 'AI can make mistakes. Product prices and availability are checked against this store.', 'virelo-shopping-assistant' ),
+			'loading'          => __( 'Searching the store…', 'virelo-shopping-assistant' ),
+			'error'            => __( 'The request failed. Please try again.', 'virelo-shopping-assistant' ),
+			'retry'            => __( 'Try again', 'virelo-shopping-assistant' ),
+			'cancel'           => __( 'Stop waiting', 'virelo-shopping-assistant' ),
+			'cancelled'        => __( 'Stopped waiting for that answer.', 'virelo-shopping-assistant' ),
+			'fallback'         => __( 'AI is unavailable right now. These are local catalog matches.', 'virelo-shopping-assistant' ),
+			'preferences'      => __( 'Your preferences', 'virelo-shopping-assistant' ),
+			'removePreference' => __( 'Remove preference', 'virelo-shopping-assistant' ),
+			'reset'            => __( 'Delete conversation', 'virelo-shopping-assistant' ),
+			'resetConfirm'     => __( 'Delete this conversation and its saved activity?', 'virelo-shopping-assistant' ),
+			'deleted'          => __( 'Conversation deleted.', 'virelo-shopping-assistant' ),
+			'compare'          => __( 'Compare', 'virelo-shopping-assistant' ),
+			'compareLimit'     => __( 'Compare up to three products. Remove one to add another.', 'virelo-shopping-assistant' ),
+			'comparison'       => __( 'Product comparison', 'virelo-shopping-assistant' ),
+			'clear'            => __( 'Clear selection', 'virelo-shopping-assistant' ),
+			'missing'          => __( 'Not provided', 'virelo-shopping-assistant' ),
+			'price'            => __( 'Price', 'virelo-shopping-assistant' ),
+			'stock'            => __( 'Availability', 'virelo-shopping-assistant' ),
+			'instock'          => __( 'In stock', 'virelo-shopping-assistant' ),
+			'onbackorder'      => __( 'Available on backorder', 'virelo-shopping-assistant' ),
+			'viewProduct'      => __( 'View product', 'virelo-shopping-assistant' ),
+			'add'              => __( 'Add to cart', 'virelo-shopping-assistant' ),
+			'added'            => __( 'Added to cart', 'virelo-shopping-assistant' ),
+			'adding'           => __( 'Adding…', 'virelo-shopping-assistant' ),
+			'cartError'        => __( 'The cart could not be updated. Check the product page or try again.', 'virelo-shopping-assistant' ),
+			'cart'             => __( 'Your cart', 'virelo-shopping-assistant' ),
+			'viewCart'         => __( 'View cart', 'virelo-shopping-assistant' ),
+			'emptyCart'        => __( 'Your cart is empty.', 'virelo-shopping-assistant' ),
+			'quantity'         => __( 'Quantity', 'virelo-shopping-assistant' ),
+			'update'           => __( 'Update quantity', 'virelo-shopping-assistant' ),
+			'remove'           => __( 'Remove', 'virelo-shopping-assistant' ),
+			'updated'          => __( 'Cart updated', 'virelo-shopping-assistant' ),
+			'options'          => __( 'Choose a variation', 'virelo-shopping-assistant' ),
+			'choose'           => __( 'Select an option', 'virelo-shopping-assistant' ),
+			'variantsLimit'    => __( 'For all options, open the product page.', 'virelo-shopping-assistant' ),
+			'source'           => __( 'Store source', 'virelo-shopping-assistant' ),
+			'voice'            => __( 'Use voice input', 'virelo-shopping-assistant' ),
+			'voiceDisclosure'  => __( 'Voice input may send audio to your browser vendor. Continue?', 'virelo-shopping-assistant' ),
+			'listening'        => __( 'Listening…', 'virelo-shopping-assistant' ),
+			'powered'          => __( 'Powered by Virelo', 'virelo-shopping-assistant' ),
 		);
 	}
 

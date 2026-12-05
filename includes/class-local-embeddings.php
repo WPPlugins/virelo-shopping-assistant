@@ -36,18 +36,18 @@ class Virelo_Local_Embeddings {
 			if ( strlen( $token ) < 2 ) {
 				continue;
 			}
-			$h     = self::hash32( $token );
-			$idx   = $h % self::DIMS;
-			$sign  = ( $h & 1 ) ? 1.0 : -1.0;
+			$h            = self::hash32( $token );
+			$idx          = $h % self::DIMS;
+			$sign         = ( $h & 1 ) ? 1.0 : -1.0;
 			$vec[ $idx ] += $sign;
 
 			// Character bigrams for partial matches (mbstring optional).
 			$len = self::str_len( $token );
 			for ( $i = 0; $i < $len - 1; $i++ ) {
-				$bg  = self::str_sub( $token, $i, 2 );
-				$hb  = self::hash32( $bg );
-				$ib  = $hb % self::DIMS;
-				$sb  = ( $hb & 1 ) ? 0.5 : -0.5;
+				$bg          = self::str_sub( $token, $i, 2 );
+				$hb          = self::hash32( $bg );
+				$ib          = $hb % self::DIMS;
+				$sb          = ( $hb & 1 ) ? 0.5 : -0.5;
 				$vec[ $ib ] += $sb;
 			}
 		}
@@ -104,11 +104,11 @@ class Virelo_Local_Embeddings {
 	 * @return int
 	 */
 	private static function hash32( string $s ): int {
-		$h = 2166136261;
+		$h   = 2166136261;
 		$len = strlen( $s );
 		for ( $i = 0; $i < $len; $i++ ) {
 			$h ^= ord( $s[ $i ] );
-			$h = ( $h * 16777619 ) & 0xffffffff;
+			$h  = ( $h * 16777619 ) & 0xffffffff;
 		}
 		return $h;
 	}

@@ -1,229 +1,153 @@
 === Virelo – Shopping Assistant for WooCommerce ===
-Contributors: aamir099, amiriqbalkhan
-Tags: woocommerce, ai, product search, shopping assistant, chatbot
+Contributors: aamir099
+Tags: woocommerce, shopping assistant, product search, chatbot, agency
 Requires at least: 6.7
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.1
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Let shoppers describe what they want in plain language and get real product matches from your live WooCommerce catalog.
+Install, brand, test, and hand over a WooCommerce shopping assistant. Local search or your own AI connection; no Virelo subscription.
 
 == Description ==
 
-Your catalog usually has the right product. Shoppers just can’t find it with dropdowns and keyword search.
+Virelo helps agencies deliver a shopping assistant on each client's WooCommerce site. Configure the store, index its catalog, select policy sources, test representative questions, and export a handover report.
 
-**Virelo** adds a conversational shopping assistant to your WooCommerce store. A shopper types something like *“a rain jacket for hiking, under $80”* and Virelo answers with real products from **your** indexed catalog — including a short reason for each match, the live price, the current stock status, and a working link to the product page.
+Virelo is free. Local product search works without an AI account. Optional AI uses credentials supplied by the store owner, who pays any provider charges. There is no hosted agency account, author telemetry, commercial feature lock, or remote executable code.
 
-Every recommendation is **grounded**. The AI model can only choose from products Virelo retrieved from your database, and price and stock are verified against WooCommerce right before the card is rendered. No invented products, no dead links, no stale prices.
+This is an independent plugin, not affiliated with or endorsed by Automattic or WooCommerce.
 
-This plugin is an independent product and is not affiliated with or endorsed by Automattic or WooCommerce.
+**For shoppers**
 
-= How it works =
+* Product discovery with SKU matching, merchant synonyms, budgets, color exclusions, sizes, explicit category/global-attribute filters, and follow-up preferences.
+* Live WooCommerce prices, availability, product attributes, and links.
+* Simple products and published variations; comparisons of up to three products.
+* Explicit cart add, quantity update, and removal through the WooCommerce Store API.
+* Answers from selected published policy pages and merchant FAQs, with source evidence. Unsupported policies are declined.
+* Floating, search, button, embedded-panel, shortcode, and block placements sharing one conversation.
+* Keyboard-accessible drawer/mobile sheet, removable preferences, retry, cancellation, and session deletion.
+* Optional browser voice input, disabled by default.
 
-1. **Index** — Virelo builds a searchable index of your products in your own WordPress database, in batches, in the background.
-2. **Retrieve** — a shopper question is turned into a filtered, ranked shortlist using price, stock, attributes, keyword signals, and embedding similarity.
-3. **Ground** — only that shortlist is handed to the language model, so answers cannot drift outside your catalog.
-4. **Verify** — product identity, price, and stock are re-checked live before the recommendation is shown.
+**For agencies and store owners**
 
-= What shoppers get =
+* Overview, Assistant, Knowledge, Catalog, Test Lab, Reports, and Settings workspace inside WooCommerce.
+* Separate chat and embedding connections, explicit model selection, and local-search fallback.
+* Resumable catalog replacement, progress diagnostics, exclusions, retries, and cancellation.
+* Versioned JSON presets with reviewed differences and destination page mapping. Presets exclude credentials, customer data, conversations, and product/page IDs.
+* Repeatable questions with expected products and constraints, citations, and latency.
+* Aggregate usage and successful cart-action counts; optional conversation analytics.
+* Printable HTML/CSV handover reports and local WP-CLI commands.
+* Administrator-only credentials, external destinations, privacy settings, and imports. Shop managers receive operational access.
 
-* **Plain-language search** instead of filter stacking
-* **Multi-turn chat** that keeps context — budget, colour, size, occasion, or “show me something else”
-* **Clarifying questions** when the request is too vague to answer well
-* **Match reasons** so the recommendation is explainable, not a black box
-* **Live price and stock** at render time
-* **Optional voice input** using the browser Web Speech API
-* **Add to cart** directly from a recommendation for simple, in-stock products
-
-= What merchants get =
-
-* **Bring your own AI provider** — OpenAI, Anthropic Claude, Google Gemini, LongCat, OpenRouter, any OpenAI-compatible endpoint, or WordPress AI Client connectors on WordPress 7.0+
-* **No external vector database** — hybrid retrieval runs inside your WordPress database
-* **Optional local embeddings** so you can run retrieval without paying for an embeddings API
-* **Parent or variation indexing** so size and colour rows can be matched individually
-* **Analytics** for shopper queries, matches, and click-through
-* **Unmatched demand insights** — see what shoppers asked for that your catalog could not answer, then buy or write accordingly
-* **Tunable retrieval** — result count, similarity threshold, and candidate pre-filter limit
-* **Abuse-protection rate limits** for anonymous and logged-in visitors
-* **Background indexing** via Action Scheduler, so large catalogues do not block admin
-* **Privacy tooling** — integrates with WordPress personal data export and erase
-
-= Place it anywhere =
-
-* Floating bubble across the site
-* Search bar in a hero, header, or any section
-* “Ask Virelo” button that opens the assistant
-* Full embedded chat panel
-* Gutenberg block, plus shortcodes: `[virelo type="search"]`, `[virelo type="button"]`, `[virelo type="panel"]`, `[virelo type="floating"]`
-
-= Styling and branding =
-
-Set your own widget title and accent colour so the assistant matches your theme. The “Powered by Virelo” attribution is **optional and off by default** — it appears only if you deliberately switch it on.
-
-= Privacy first =
-
-Virelo does **not** phone home. Outbound requests go only to the AI provider you configure, optionally to WordPress AI connectors on your site, and optionally to a webhook URL you set. Nothing is sent until you save credentials and a feature is actually used. See the **External services** section for a full per-provider breakdown.
+Search parsing is strongest for English shopping phrases. Product text and Unicode are supported; merchants can add synonyms. Performance depends on catalog structure, vector dimensions, database, and hosting. Test your own catalog before enabling the assistant.
 
 == Installation ==
 
-1. Upload the plugin ZIP via **Plugins → Add New → Upload Plugin**, or install from WordPress.org.
-2. Activate the plugin (WooCommerce must be active).
-3. Go to **WooCommerce → Virelo**.
-4. Choose your AI provider, enter your API key, and save — or configure a WordPress AI connector on WordPress 7.0+.
-5. Click **Reindex Catalog** and wait until indexing finishes.
-6. Visit the storefront — the floating assistant appears when enabled, or place the block or a shortcode.
+1. Install and activate WooCommerce, then install and activate Virelo.
+2. Open **WooCommerce → Virelo → Overview** and check the environment.
+3. Keep local search, or choose a connection mode, explicitly enable AI, enter that provider's credentials, select a supported model, and test the connection.
+4. Open **Catalog**, build the index, and resolve failures.
+5. Select published policy pages/FAQs under **Knowledge**. Set branding, placement, starter questions, and contact link under **Assistant**.
+6. Run representative questions in **Test Lab**, review product matches and policy sources, and save a handover report.
+7. Explicitly enable the storefront assistant. Fresh installs start disabled; upgrades preserve the prior enabled state.
 
 == Frequently Asked Questions ==
 
-= Do I need an AI API key? =
+= Is an AI key required? =
 
-You need either an API key from a supported provider, or a WordPress AI Client connector configured on your site (WordPress 7.0+). Embeddings can also run locally, so retrieval does not have to depend on a paid embeddings API.
+No. Local lexical product search, selected policy excerpts, comparisons, and cart controls work without an AI key. Semantic ranking and AI product selection require an explicitly enabled connection. Provider failures and budget exhaustion fall back to local search.
 
 = Which AI providers are supported? =
 
-OpenAI, Anthropic Claude, Google Gemini, LongCat, OpenRouter, and any OpenAI-compatible base URL you enter. On WordPress 7.0+ Virelo will prefer a configured WordPress AI Client connector for chat when one is available.
+OpenAI, Anthropic, Google Gemini's OpenAI-compatible endpoint, LongCat, OpenRouter, a merchant-selected HTTPS OpenAI-compatible endpoint, or an explicit WordPress AI connector when the installed WordPress version and connector support it. Chat and embeddings have independent settings and credentials. Anthropic and LongCat use local search unless a separate embedding provider is configured. Models must support the selected text/JSON or embedding protocol; not every model offered by a provider does.
 
-= Do I need Pinecone, Weaviate, or another vector database? =
+= Can Virelo place orders or look up orders? =
 
-No. Retrieval is hybrid and runs inside your existing WordPress database, so there is no extra infrastructure to host or pay for.
+No. Shoppers explicitly operate cart controls. Normal simple/variable products are supported; other product types link to their product pages. Checkout, order tracking, support inboxes, image search, and a hosted agency dashboard are outside this release.
 
-= Can the assistant recommend a product that does not exist? =
+= Does AI invent prices or store policies? =
 
-No. The model can only select from the candidate products Virelo retrieved from your catalog, and each recommendation is re-verified for identity, price, and stock before it is displayed.
+Model output can select only allowlisted product IDs. Prices, stock, attributes, and cart actions come from WooCommerce. Policy answers are extracts from selected, currently published pages or approved FAQs. Missing information is shown as missing. Review the store's content and test results before handover.
 
-= Does it work with variable products? =
+= Can I remove attribution? =
 
-Yes. You can index parent products or individual variations, so requests that hinge on size or colour can match the right variation row.
+Attribution is off by default and appears only when explicitly enabled. The published 1.0.1 show_branding preference is preserved on upgrade.
 
-= Will it slow down my store? =
+= Which shortcodes and block are available? =
 
-Indexing runs in the background in batches via Action Scheduler rather than during page loads. The assistant loads on the storefront and calls your configured provider only when a shopper actually asks something.
+`[virelo type="search"]`, `[virelo type="button" label="Ask Virelo"]`, `[virelo type="panel"]`, and `[virelo type="floating"]`. The block name remains `virelo/assistant`.
 
-= Who pays for AI API usage? =
+= How do budgets work? =
 
-You do — requests use your provider API key or your site’s AI connectors. Configure the abuse-protection rate limits under **WooCommerce → Virelo** to keep unexpected traffic in check.
+Configurable session/IP/site request limits, concurrency limits, daily AI request limits, and conservative token reservations protect usage. Reported tokens replace reservations when available. These are operational controls, not a provider invoice or guaranteed monetary spending cap. No paid upgrade is required to change limits.
 
-= Does this plugin phone home? =
+= How do I build the plugin? =
 
-No. Outbound requests go only to the AI provider (or custom API base) you configure, optionally to WordPress AI connectors on WordPress 7.0+, and optionally to a webhook URL you set. Nothing is sent to the plugin author’s servers.
+The ZIP contains readable PHP, JavaScript modules, and CSS. No minification or compilation is required for runtime. Development uses locked npm/Composer dependencies; run `npm ci`, `composer install`, `npm run check`, and `python3 scripts/package.py` from the source workspace. WordPress supplies React/components/i18n. Development dependencies are excluded from the release ZIP.
 
-= What data is sent to the AI provider? =
+== Screenshots ==
 
-Product titles, descriptions, and related catalog text may be sent when indexing/embeddings run. Shopper prompts and short catalog snippets may be sent when Virelo answers a query. This happens only after you save credentials and use those features.
-
-= Is “Powered by Virelo” shown on the storefront? =
-
-No, not by default. Attribution is optional and stays off until you enable **Show “Powered by Virelo” attribution** under **WooCommerce → Virelo → Settings**.
-
-= I added products but the assistant does not mention them =
-
-Run **Reindex Catalog** under **WooCommerce → Virelo**, or wait for the background queue to pick up the changes. New and edited products are queued automatically.
-
-= Which shortcodes are available? =
-
-`[virelo type="search"]`, `[virelo type="button"]`, `[virelo type="panel"]`, and `[virelo type="floating"]`.
+1. Agency overview with setup readiness, catalog state, and environment checks.
+2. Assistant branding and desktop/mobile preview.
+3. Selected store knowledge and merchant FAQs.
+4. Catalog diagnostics and reindex controls.
+5. Repeatable Test Lab questions and evidence.
+6. Aggregate usage and handover reports.
+7. Mobile shopping assistant with live product facts and unobstructed cart controls.
 
 == Changelog ==
 
+= 2.0.0 =
+* Redesigned agency workspace and shared accessible storefront assistant.
+* Added portable presets, source mapping, repeatable tests, reports, and WP-CLI operations.
+* Added local search without credentials, explicit independent AI connections, and bounded model-output validation.
+* Corrected FULLTEXT bindings, simple/variation retrieval, incompatible vectors, stale eligibility, and follow-up constraints.
+* Added additive upgrades, provider-bound secrets, session ownership, atomic limits, retention, and complete paginated privacy tools.
+* Rebuilt indexing with resumable replacement generations and truthful failure status.
+* Added verified Store API cart actions, comparison, failure recovery, and per-result attribution.
+* Preserved opt-in branding, existing placements/block/routes, and the HTTP timeout filter.
+
 = 1.0.1 =
-* New plugin icon and banner artwork for the plugin directory
-* Expanded plugin documentation: how retrieval and grounding work, provider support, placement options, and a broader FAQ
-* No functional changes to the plugin runtime
+* Published maintenance release with opt-in attribution and configurable HTTP timeout.
 
 = 1.0.0 =
-* Initial WordPress.org submission as Virelo – Shopping Assistant for WooCommerce
-* Unique virelo_ prefix for classes, options, tables, REST, shortcodes, and assets
-* Prefer WordPress AI Client for chat when available; embeddings via configured providers
-* Abuse-protection rate limits only (no commercial query caps or license locks)
-* REST nonce required for chat query and click endpoints
-* Optional “Powered by Virelo” attribution is opt-in and off by default
-* Uninstall removes only plugin-owned options, tables, transients, and scheduled events
+* Initial Virelo release.
 
 == Upgrade Notice ==
 
-= 1.0.1 =
-Documentation and plugin directory artwork only. No settings changes and no reindex required.
-
-= 1.0.0 =
-Fresh identity and storage keys. Re-enter your API key and reindex the catalog after updating.
+= 2.0.0 =
+Back up first. Settings, keys, attribution, and enabled state are preserved. Review connections, rebuild the catalog, and run Test Lab. Browser integrations now require session bootstrap/proof. See the source upgrade guide for details.
 
 == External services ==
 
-This plugin connects to external services that **you** choose and configure. It does **not** send data until credentials (or a webhook URL) are saved and a feature is used (catalog reindex or shopper chat/search). No requests are made to the plugin author’s servers.
+**Explicit enablement and data flow**
 
-**OpenAI**
+Fresh installs use local search and make no AI requests. Saving credentials alone does not enable AI. An administrator must enable AI and choose the connection. Connection tests, Test Lab, shopper queries, and catalog indexing can then call the configured services. No request is silently redirected to a different provider by Virelo.
 
-* Why: optional AI chat and embeddings provider.
-* When: only after an administrator selects OpenAI, saves an API key, and reindexes or a shopper uses Virelo.
-* Data transmitted: product titles, descriptions, and related catalog fields for embeddings; shopper prompts (up to 500 characters) and short catalog candidate snippets for chat.
-* Endpoint: `https://api.openai.com/v1`
-* Terms of Service: https://openai.com/policies/terms-of-use
-* Privacy Policy: https://openai.com/policies/privacy-policy
+For chat, Virelo transmits the shopper's message (up to 500 characters), normalized preferences, bounded recent conversation when history is enabled, and candidate product IDs/titles/attributes. It requests product selection, not prose policies or prices. For embeddings, it transmits catalog titles, descriptions, SKUs, categories, tags, and attributes when indexing changed products, and normalized search text during retrieval. Embeddings are stored in the site's database. Policy excerpts are answered locally. Connection tests send a small test prompt/text. API authentication credentials are sent server-side to the selected endpoint. Virelo does not intentionally send customer names, email addresses, orders, or cart contents to AI; shopper-entered text can contain personal information.
 
-**Anthropic Claude**
-
-* Why: optional AI chat provider (embeddings may use local hashing or another configured embedding mode).
-* When: only after an administrator selects Claude, saves an API key, and a shopper uses Virelo (or related configured features).
-* Data transmitted: shopper conversation messages and product/catalog snippets required for grounded recommendations.
-* Endpoint: `https://api.anthropic.com/v1`
-* Terms of Service: https://www.anthropic.com/legal/consumer-terms
-* Privacy Policy: https://www.anthropic.com/legal/privacy
-
-**Google Gemini**
-
-* Why: optional AI chat and embeddings via Gemini’s OpenAI-compatible endpoint.
-* When: only after an administrator selects Gemini, saves credentials, and reindexes or a shopper uses Virelo.
-* Data transmitted: catalog text for embeddings; shopper prompts and candidate product snippets for chat.
-* Endpoint: `https://generativelanguage.googleapis.com/v1beta/openai`
-* Terms of Service: https://ai.google.dev/gemini-api/terms
-* Privacy Policy: https://policies.google.com/privacy
-
-**LongCat**
-
-* Why: optional AI chat provider (`https://api.longcat.chat/openai/v1`).
-* When: only after an administrator selects LongCat, saves an API key (and any required configuration), and a shopper uses Virelo or another feature that calls the chat API. No LongCat requests occur until then.
-* Data transmitted: conversation messages; product information and catalog candidate snippets required to generate grounded AI responses; model and request parameters needed for the API call.
-* Terms of Service: https://longcat.chat/platform/private/
-* Privacy Policy: https://longcat.chat/platform/private/POLICY.html
-
-**OpenRouter**
-
-* Why: optional AI chat and embeddings gateway to models you choose in settings.
-* When: only after an administrator selects OpenRouter, saves an API key, and reindexes or a shopper uses Virelo.
-* Data transmitted: catalog text for embeddings; shopper prompts and product snippets for chat.
-* Endpoint: `https://openrouter.ai/api/v1`
-* Terms of Service: https://openrouter.ai/terms
-* Privacy Policy: https://openrouter.ai/privacy
-
-**Custom OpenAI-compatible API base**
-
-* Why: optional merchant-entered HTTPS base URL compatible with OpenAI-style chat/embeddings APIs.
-* When: only after an administrator enters the base URL and credentials and uses reindex or chat.
-* Data transmitted: same categories as above (catalog text and/or shopper prompts and product snippets), sent to the host you configure.
-* Terms / Privacy: governed by the service behind the URL you enter; review that provider’s policies before use.
-
-**WordPress AI Client connectors (WordPress 7.0+)**
-
-* Why: optional site-level AI connectors configured in WordPress instead of (or alongside) a direct provider API key.
-* When: only when connectors are available/configured on the site and Virelo uses them for a chat request.
-* Data transmitted: shopper prompts and catalog candidate snippets required for grounded answers, via the connectors you enable in WordPress.
-* Terms / Privacy: follow the policies of each connector/provider configured on your WordPress site.
+* **OpenAI:** `https://api.openai.com/v1/chat/completions` and `/embeddings`. Used for optional selection/embeddings. [Terms](https://openai.com/policies/services-agreement/) and [Privacy](https://openai.com/policies/privacy-policy/).
+* **Anthropic:** `https://api.anthropic.com/v1/messages`. Used for optional product selection. [Terms](https://www.anthropic.com/legal/commercial-terms) and [Privacy](https://www.anthropic.com/legal/privacy).
+* **Google Gemini:** `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions` and `/embeddings`. Used for optional selection/embeddings. [Terms](https://ai.google.dev/gemini-api/terms) and [Privacy](https://policies.google.com/privacy).
+* **LongCat:** `https://api.longcat.chat/openai/v1/chat/completions`. Used for optional product selection. [API terms](https://longcat.chat/platform/private/) and [API privacy](https://longcat.ai/platform/private/policy).
+* **OpenRouter:** `https://openrouter.ai/api/v1/chat/completions` and `/embeddings`, when the selected model supports them. OpenRouter may route data to its upstream model providers under its policies. [Terms](https://openrouter.ai/terms) and [Privacy](https://openrouter.ai/privacy).
+* **Custom OpenAI-compatible service:** the public HTTPS base URL explicitly entered by the administrator, with `/chat/completions` or `/embeddings` appended. The destination and its terms/privacy policy depend on the merchant's service. Obtain and disclose those policies before enabling it. Private-network addresses and authenticated redirects are blocked.
+* **WordPress AI connectors:** only in explicit WordPress-connector mode, using the administrator-selected connector and model. The installed connector determines its endpoint, credentials, transport, terms, and privacy policy. The same bounded chat data is supplied to that connector. Review and disclose that connector's service policies; Virelo does not silently switch connectors.
 
 **Optional merchant webhook**
 
-* Why: notify your own systems about search-related events.
-* When: only after an administrator saves a webhook HTTPS URL and a configured feature fires the webhook.
-* Data transmitted: anonymized search-related payload for your own integrations.
-* Terms / Privacy: your destination URL; you control that endpoint.
+An administrator must save a public HTTPS URL and explicitly enable the webhook. After a shopper query completes, Virelo sends `virelo.query_completed`, returned product IDs/count, and a UTC timestamp to that URL. No prompt, conversation, session identifier, or credential is included. Its purpose is the merchant's own integration; destination terms and privacy depend on the configured service. Requests do not follow redirects. Disclose the destination before enabling it.
 
-Fonts (Outfit) are bundled locally under the SIL Open Font License. No remote font CDN is used.
+**Optional browser speech recognition**
+
+Voice is off by default. If the merchant enables it and a shopper accepts the disclosure and uses the microphone, the browser's speech-recognition implementation may transmit audio to its vendor. Virelo does not receive or store the audio; the transcript becomes a normal shopper message. Availability, endpoint, terms, and retention depend on the browser/vendor. For Chrome see [Google terms](https://policies.google.com/terms) and [Privacy](https://policies.google.com/privacy). There is no bundled speech service or remote font.
 
 == Privacy ==
 
-* Shopper search text and session tokens may be stored in your WordPress database for analytics for up to 90 days.
-* Search text may be sent to your configured AI provider as described under External services.
-* Use **Tools → Export Personal Data** / **Erase Personal Data** for users who have an associated Virelo session token.
-* Suggested privacy policy text is registered with WordPress via the Privacy Policy guide.
-* Store owners should also review their AI provider’s privacy policy and disclose Virelo on their storefront privacy page.
+* A random HttpOnly SameSite session cookie protects the shopper's conversation. Only its hash is stored in the database. It expires after 24 hours; sessions are not authenticated by public WordPress nonces alone.
+* Bounded operational history is retained for up to 24 hours by default and can be disabled. Query/click attribution is retained for up to 24 hours by default without raw query text. Scheduled deletion depends on WordPress cron running; expired sessions cannot be reused.
+* Aggregate daily counts contain no conversation text. Optional conversation analytics are off by default; if enabled, query text is retained for 30 days by default (configurable 1–90 days). No author telemetry is collected.
+* Logged-in records are associated with the WordPress account and included in paginated Tools → Export/Erase Personal Data. Guest users can delete their current owned session and its query/click records from the assistant. Guests are not associated with an email address.
+* Deactivation stops plugin jobs and retains data. Uninstall removes only Virelo-owned tables/options unless the administrator has explicitly selected retention in Settings.
+* Add the configured AI services, optional integrations, retention choices, and contact details to the store's privacy policy before enabling the storefront assistant.

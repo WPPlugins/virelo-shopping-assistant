@@ -1,459 +1,427 @@
 <?php
 /**
- * REST API for chat queries, clicks, and public search.
+ * Version-one compatibility routes with server-enforced state and ownership.
  *
  * @package Virelo
  */
 
 defined( 'ABSPATH' ) || exit;
-
 /**
- * Registers /virelo/v1 routes (and legacy /virelo/v1) plus durable rate limiting.
+ * Registers public and capability-protected request interfaces.
  */
 class Virelo_REST {
 
 	/**
-	 * Hook REST routes.
+	 * Registers the service hooks.
 	 */
 	public static function init(): void {
 		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
+		add_action( 'wp_ajax_virelo_bootstrap', array( __CLASS__, 'ajax_bootstrap' ) );
+		add_action( 'wp_ajax_nopriv_virelo_bootstrap', array( __CLASS__, 'ajax_bootstrap' ) );
 	}
-
 	/**
-	 * Register endpoints under Virelo and legacy Virelo namespaces.
+	 * Register routes.
 	 */
 	public static function register_routes(): void {
 		$routes = array(
-			'/query'            => array(
-				'methods'             => 'POST',
-				'callback'            => array( __CLASS__, 'handle_query' ),
-				'permission_callback' => array( __CLASS__, 'query_permission' ),
-				'args'                => array(
-					'query'         => array(
-						'required'          => true,
-						'type'              => 'string',
-						'sanitize_callback' => 'sanitize_text_field',
-					),
-					'session_token' => array(
-						'required'          => false,
-						'type'              => 'string',
-						'sanitize_callback' => 'sanitize_text_field',
-					),
-				),
-			),
-			'/click'            => array(
-				'methods'             => 'POST',
-				'callback'            => array( __CLASS__, 'handle_click' ),
-				'permission_callback' => array( __CLASS__, 'query_permission' ),
-				'args'                => array(
-					'product_id'    => array(
-						'required' => true,
-						'type'     => 'integer',
-					),
-					'query_id'      => array(
-						'required' => true,
-						'type'     => 'integer',
-					),
-					'session_token' => array(
-						'required'          => true,
-						'type'              => 'string',
-						'sanitize_callback' => 'sanitize_text_field',
-					),
-				),
-			),
-			'/search'           => array(
-				'methods'             => array( 'GET', 'POST' ),
-				'callback'            => array( __CLASS__, 'handle_public_search' ),
-				'permission_callback' => array( __CLASS__, 'public_search_permission' ),
-				'args'                => array(
-					'query' => array(
-						'required'          => false,
-						'type'              => 'string',
-						'sanitize_callback' => 'sanitize_text_field',
-					),
-					'q'     => array(
-						'required'          => false,
-						'type'              => 'string',
-						'sanitize_callback' => 'sanitize_text_field',
-					),
-				),
-			),
-			'/reindex-status'   => array(
-				'methods'             => 'GET',
-				'callback'            => array( __CLASS__, 'handle_reindex_status' ),
-				'permission_callback' => static function () {
-					return current_user_can( 'manage_woocommerce' );
-				},
-			),
-			'/test-connection'  => array(
-				'methods'             => 'POST',
-				'callback'            => array( __CLASS__, 'handle_test_connection' ),
-				'permission_callback' => static function () {
-					return current_user_can( 'manage_woocommerce' );
-				},
-			),
+			'/query'           => array( 'POST', 'handle_query', 'query_permission' ),
+			'/click'           => array( 'POST', 'handle_click', 'query_permission' ),
+			'/search'          => array( array( 'GET', 'POST' ), 'handle_public_search', 'public_search_permission' ),
+			'/session'         => array( 'POST', 'bootstrap', 'bootstrap_permission' ),
+			'/session/reset'   => array( 'POST', 'reset', 'session_permission' ),
+			'/compare'         => array( 'POST', 'compare', 'query_permission' ),
+			'/variants'        => array( 'POST', 'variants', 'query_permission' ),
+			'/reindex-status'  => array( 'GET', 'handle_reindex_status', 'operator_permission' ),
+			'/reindex'         => array( 'POST', 'reindex', 'operator_permission' ),
+			'/test-connection' => array( 'POST', 'handle_test_connection', 'admin_permission' ),
+			'/settings'        => array( 'POST', 'settings', 'operator_permission' ),
+			'/diagnostics'     => array( 'GET', 'diagnostics', 'operator_permission' ),
+			'/catalog'         => array( 'GET', 'catalog', 'operator_permission' ),
+			'/reports'         => array( 'GET', 'reports', 'operator_permission' ),
 		);
-
-		foreach ( array( 'virelo/v1' ) as $namespace ) {
-			foreach ( $routes as $route => $args ) {
-				register_rest_route( $namespace, $route, $args );
-			}
-		}
-	}
-
-	/**
-	 * Browser chat requires a valid wp_rest nonce (localized on the storefront).
-	 *
-	 * @param WP_REST_Request $request Request.
-	 * @return true|WP_Error
-	 */
-	public static function query_permission( WP_REST_Request $request ) {
-		$nonce = $request->get_header( 'X-WP-Nonce' );
-		if ( is_string( $nonce ) && '' !== $nonce && wp_verify_nonce( $nonce, 'wp_rest' ) ) {
-			return true;
-		}
-		return new WP_Error(
-			'virelo_rest_forbidden',
-			__( 'Missing or invalid REST nonce.', 'virelo-shopping-assistant' ),
-			array( 'status' => 401 )
-		);
-	}
-
-	/**
-	 * Permission for public search: manage_woocommerce or Virelo / legacy API key header.
-	 *
-	 * @param WP_REST_Request $request Request.
-	 * @return bool
-	 */
-	public static function public_search_permission( WP_REST_Request $request ): bool {
-		if ( current_user_can( 'manage_woocommerce' ) ) {
-			return true;
-		}
-		$key = (string) Virelo_Settings::get( 'public_api_key', '' );
-		if ( '' === $key ) {
-			return false;
-		}
-		foreach ( array( 'X-Virelo-API-Key' ) as $header ) {
-			$provided = $request->get_header( $header );
-			if ( is_string( $provided ) && '' !== $provided && hash_equals( $key, $provided ) ) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	/**
-	 * Handle a shopper query (multi-turn).
-	 *
-	 * @param WP_REST_Request $request Request.
-	 * @return WP_REST_Response|WP_Error
-	 */
-	public static function handle_query( WP_REST_Request $request ) {
-		$limit_check = self::check_rate_limit();
-		if ( is_wp_error( $limit_check ) ) {
-			return $limit_check;
-		}
-
-
-		if ( ! Virelo_Settings::get( 'api_key' ) && ! function_exists( 'wp_ai_client_prompt' ) ) {
-			return new WP_Error(
-				'virelo_not_configured',
-				__( 'Virelo is not configured yet. Add an API key under WooCommerce → Virelo, or configure a WordPress AI connector.', 'virelo-shopping-assistant' ),
-				array( 'status' => 503 )
-			);
-		}
-
-		$query = trim( (string) $request->get_param( 'query' ) );
-		$len   = function_exists( 'mb_strlen' ) ? mb_strlen( $query ) : strlen( $query );
-		if ( '' === $query || $len > 500 ) {
-			return new WP_Error(
-				'virelo_bad_query',
-				__( 'Please enter a query between 1 and 500 characters.', 'virelo-shopping-assistant' ),
-				array( 'status' => 400 )
-			);
-		}
-
-		$session = Virelo_Session::get_or_create( (string) $request->get_param( 'session_token' ) );
-
-		$candidates = Virelo_Retrieval::search( $query, $session );
-		if ( is_wp_error( $candidates ) ) {
-			$status = $candidates->get_error_data()['status'] ?? 500;
-			$candidates->add_data( array( 'status' => (int) $status ) );
-			return $candidates;
-		}
-
-		$result = Virelo_Agent::respond( $query, $candidates, $session );
-		if ( is_wp_error( $result ) ) {
-			return new WP_Error(
-				$result->get_error_code(),
-				$result->get_error_message(),
-				array( 'status' => 502 )
-			);
-		}
-
-		$best = 0.0;
-		foreach ( $candidates as $c ) {
-			$best = max( $best, (float) ( $c['score'] ?? 0 ) );
-		}
-		$matched     = ! empty( $result['products'] );
-		$product_ids = array_map(
-			static function ( $p ) {
-				return (int) ( $p['id'] ?? 0 );
-			},
-			$result['products'] ?? array()
-		);
-		$query_id    = Virelo_Analytics::log_query(
-			$query,
-			$session['session_token'],
-			count( $result['products'] ?? array() ),
-			$matched,
-			$candidates ? $best : null,
-			$product_ids
-		);
-
-		$constraints = is_array( $result['constraints'] ?? null ) ? $result['constraints'] : array();
-		$session     = Virelo_Session::after_turn( $session, $query, $result, $constraints );
-
-
-		$payload = array(
-			'session_token'       => $session['session_token'],
-			'query_id'            => $query_id,
-			'reply_text'          => $result['reply_text'] ?? '',
-			'products'            => $result['products'] ?? array(),
-			'clarifying_question' => $result['clarifying_question'] ?? null,
-			'ab_variant'          => $result['ab_variant'] ?? 'control',
-		);
-
-		do_action( 'virelo_query_completed', $payload );
-		Virelo_Public_API::maybe_send_webhook( $payload );
-
-		return rest_ensure_response( $payload );
-	}
-
-	/**
-	 * Log product card click.
-	 *
-	 * @param WP_REST_Request $request Request.
-	 * @return WP_REST_Response|WP_Error
-	 */
-	public static function handle_click( WP_REST_Request $request ) {
-		$limit_check = self::check_rate_limit( 'click' );
-		if ( is_wp_error( $limit_check ) ) {
-			return $limit_check;
-		}
-
-		$product_id = absint( $request->get_param( 'product_id' ) );
-		$query_id   = absint( $request->get_param( 'query_id' ) );
-		$session    = (string) $request->get_param( 'session_token' );
-
-		$result = Virelo_Analytics::log_click( $product_id, $query_id, $session );
-		if ( is_wp_error( $result ) ) {
-			return $result;
-		}
-		if ( 'duplicate' === $result ) {
-			return rest_ensure_response(
+		foreach ( $routes as $path => $route ) {
+			register_rest_route(
+				'virelo/v1',
+				$path,
 				array(
-					'ok'        => true,
-					'duplicate' => true,
+					'methods'             => $route[0],
+					'callback'            => array( __CLASS__, $route[1] ),
+					'permission_callback' => array( __CLASS__, $route[2] ),
 				)
 			);
 		}
-		return rest_ensure_response( array( 'ok' => true ) );
 	}
-
 	/**
-	 * Public search for themes/apps.
+	 * Operator permission.
 	 *
-	 * @param WP_REST_Request $request Request.
-	 * @return WP_REST_Response|WP_Error
+	 * @return bool Service result.
 	 */
-	public static function handle_public_search( WP_REST_Request $request ) {
-		$limit_check = self::check_rate_limit( 'search' );
-		if ( is_wp_error( $limit_check ) ) {
-			return $limit_check;
+	public static function operator_permission(): bool {
+		return current_user_can( 'manage_woocommerce' );
+	}
+	/**
+	 * Admin permission.
+	 *
+	 * @return bool Service result.
+	 */
+	public static function admin_permission(): bool {
+		return current_user_can( 'manage_options' );
+	}
+	/**
+	 * Session permission.
+	 *
+	 * @param WP_REST_Request $r R.
+	 *
+	 * @return mixed Service result.
+	 */
+	public static function session_permission( WP_REST_Request $r ) {
+		return Virelo_Session::permission( $r );
+	}
+	/**
+	 * Query permission.
+	 *
+	 * @param WP_REST_Request $r R.
+	 *
+	 * @return mixed Service result.
+	 */
+	public static function query_permission( WP_REST_Request $r ) {
+		if ( '1' !== Virelo_Settings::get( 'widget_enabled' ) ) {
+			return Virelo_Guard::error( 'disabled', __( 'The shopping assistant is currently paused.', 'virelo-shopping-assistant' ), 503 );
 		}
-
-
-		$query = trim( (string) ( $request->get_param( 'query' ) ?: $request->get_param( 'q' ) ) );
-		$len   = function_exists( 'mb_strlen' ) ? mb_strlen( $query ) : strlen( $query );
-		if ( '' === $query || $len > 500 ) {
-			return new WP_Error(
-				'virelo_bad_query',
-				__( 'Please enter a query between 1 and 500 characters.', 'virelo-shopping-assistant' ),
-				array( 'status' => 400 )
-			);
+		return self::session_permission( $r );
+	}
+	/**
+	 * Bootstrap permission.
+	 *
+	 * @return mixed Service result.
+	 */
+	public static function bootstrap_permission() {
+		if ( '1' !== Virelo_Settings::get( 'widget_enabled' ) || ! Virelo_Guard::same_origin() ) {
+			return Virelo_Guard::error( 'bootstrap', __( 'Open the assistant on this store to continue.', 'virelo-shopping-assistant' ), 403 );
 		}
-
-		$session = array(
-			'session_token'     => 'api',
-			'constraints'       => array(),
-			'shown_product_ids' => array(),
-			'history'           => array(),
-			'turn_count'        => 0,
-		);
-
+		return Virelo_Guard::visitor_limit( 'bootstrap' );
+	}
+	/**
+	 * Ajax bootstrap.
+	 */
+	public static function ajax_bootstrap(): void {
+		nocache_headers();
+		if ( 'post' !== ( isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '' ) ) {
+			wp_send_json( array( 'message' => __( 'POST is required.', 'virelo-shopping-assistant' ) ), 405 );
+		}
+		$allowed = self::bootstrap_permission();
+		if ( is_wp_error( $allowed ) ) {
+			wp_send_json( array( 'message' => $allowed->get_error_message() ), 403 );
+		}
+		$data = Virelo_Session::bootstrap();
+		if ( is_wp_error( $data ) ) {
+			wp_send_json( array( 'message' => $data->get_error_message() ), 503 );
+		}
+		wp_send_json( $data );
+	}
+	/**
+	 * Response.
+	 *
+	 * @param mixed $data Data.
+	 *
+	 * @return WP_REST_Response|WP_Error Service result.
+	 */
+	public static function response( $data ) {
+		if ( is_wp_error( $data ) ) {
+			return $data;
+		}
+		$r = rest_ensure_response( $data );
+		$r->header( 'Cache-Control', 'no-store, private, max-age=0' );
+		return $r;
+	}
+	/**
+	 * Bootstrap.
+	 *
+	 * @return mixed Service result.
+	 */
+	public static function bootstrap() {
+		return self::response( Virelo_Session::bootstrap() );
+	}
+	/**
+	 * Reset.
+	 *
+	 * @return mixed Service result.
+	 */
+	public static function reset() {
+		return self::response( Virelo_Session::reset() );
+	}
+	/**
+	 * Clean query.
+	 *
+	 * @param WP_REST_Request $r R.
+	 *
+	 * @return mixed Service result.
+	 */
+	public static function clean_query( WP_REST_Request $r ) {
+		$q = trim( sanitize_text_field( (string) ( $r->get_param( 'query' ) ?: $r->get_param( 'q' ) ) ) );
+		return '' !== $q && mb_strlen( $q ) <= 500 ? $q : Virelo_Guard::error( 'query', __( 'Enter between 1 and 500 characters.', 'virelo-shopping-assistant' ), 400 );
+	}
+	/**
+	 * Run.
+	 *
+	 * @param string $query Query.
+	 * @param array  $session Session.
+	 *
+	 * @return mixed Service result.
+	 */
+	public static function run( string $query, array $session = array() ) {
+		$knowledge = Virelo_Knowledge::answer( $query );
+		if ( $knowledge ) {
+			$knowledge['constraints'] = $session['constraints'] ?? array();
+			return $knowledge;
+		}
 		$candidates = Virelo_Retrieval::search( $query, $session );
-		if ( is_wp_error( $candidates ) ) {
-			return $candidates;
+		return is_wp_error( $candidates ) ? $candidates : Virelo_Agent::respond( $query, $candidates, $session );
+	}
+	/**
+	 * Handle query.
+	 *
+	 * @param WP_REST_Request $r R.
+	 *
+	 * @return mixed Service result.
+	 */
+	public static function handle_query( WP_REST_Request $r ) {
+		$query = self::clean_query( $r );
+		if ( is_wp_error( $query ) ) {
+			return $query;
 		}
-
-		$result = Virelo_Agent::respond( $query, $candidates, $session );
+		$s     = Virelo_Session::current();
+		$limit = Virelo_Guard::visitor_limit( 'query', $s['session_token'] );
+		if ( is_wp_error( $limit ) ) {
+			return $limit;
+		}
+		$id = (string) $r->get_param( 'request_id' );
+		if ( ! preg_match( '/^[a-zA-Z0-9-]{16,64}$/', $id ) ) {
+			return Virelo_Guard::error( 'request_id', __( 'A unique request identifier is required.', 'virelo-shopping-assistant' ), 400 );
+		}
+		$lock = Virelo_Guard::acquire( 'session:' . $s['session_token'], 300 );
+		if ( ! $lock ) {
+			return Virelo_Guard::error( 'busy', __( 'Your previous search is still running. Please wait.', 'virelo-shopping-assistant' ), 409 );
+		}
+		try {
+			if ( ! Virelo_Guard::rate( 'request:' . $s['session_token'] . ':' . $id, 1, DAY_IN_SECONDS ) ) {
+				return Virelo_Guard::error( 'duplicate', __( 'This request has already been submitted.', 'virelo-shopping-assistant' ), 409 );
+			}
+			$s['remove_constraints'] = array_slice( array_map( 'sanitize_key', (array) $r->get_param( 'remove_constraints' ) ), 0, 12 );
+			$result                  = self::run( $query, $s );
+			if ( is_wp_error( $result ) ) {
+				return $result;
+			}
+			$result['query_id'] = Virelo_Analytics::log_query( $query, $s['session_token'], count( $result['products'] ), ! empty( $result['products'] ), null, array_column( $result['products'], 'id' ) );
+			Virelo_Session::after_turn( $s, $query, $result, $result['constraints'] ?? array() );
+			unset( $result['diagnostic_code'] );
+			$result['session_token'] = $s['session_token'];
+			do_action( 'virelo_query_completed', $result );
+			Virelo_Public_API::maybe_send_webhook( $result );
+			return self::response( $result );
+		} finally {
+			Virelo_Guard::release( $lock );
+		}
+	}
+	/**
+	 * Handle click.
+	 *
+	 * @param WP_REST_Request $r R.
+	 *
+	 * @return mixed Service result.
+	 */
+	public static function handle_click( WP_REST_Request $r ) {
+		$s     = Virelo_Session::current();
+		$limit = Virelo_Guard::visitor_limit( 'click', $s['session_token'] );
+		if ( is_wp_error( $limit ) ) {
+			return $limit;
+		}
+		$result = Virelo_Analytics::log_click( absint( $r->get_param( 'product_id' ) ), absint( $r->get_param( 'query_id' ) ), $s['session_token'] );
+		return is_wp_error( $result ) ? $result : self::response( array( 'ok' => (bool) $result ) );
+	}
+	/**
+	 * Public search permission.
+	 *
+	 * @param WP_REST_Request $r R.
+	 *
+	 * @return mixed Service result.
+	 */
+	public static function public_search_permission( WP_REST_Request $r ) {
+		if ( '1' !== Virelo_Settings::get( 'widget_enabled' ) || '1' !== Virelo_Settings::get( 'public_api_enabled' ) ) {
+			return false;
+		}
+		$key   = (string) ( $r->get_header( 'X-Virelo-Key' ) ?: $r->get_header( 'X-API-Key' ) );
+		$saved = Virelo_Settings::get( 'public_api_key' );
+		return $saved && $key && hash_equals( $saved, $key );
+	}
+	/**
+	 * Handle public search.
+	 *
+	 * @param WP_REST_Request $r R.
+	 *
+	 * @return mixed Service result.
+	 */
+	public static function handle_public_search( WP_REST_Request $r ) {
+		$limit = Virelo_Guard::visitor_limit( 'api' );
+		if ( is_wp_error( $limit ) ) {
+			return $limit;
+		}
+		$q = self::clean_query( $r );
+		if ( is_wp_error( $q ) ) {
+			return $q;
+		}
+		$result = self::run( $q );
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
-
-		$product_ids = array_map(
-			static function ( $p ) {
-				return (int) ( $p['id'] ?? 0 );
-			},
-			$result['products'] ?? array()
-		);
-
-		Virelo_Analytics::log_query( $query, 'api', count( $result['products'] ?? array() ), ! empty( $result['products'] ), null, $product_ids );
-
-		return rest_ensure_response(
-			array(
-				'reply_text' => $result['reply_text'] ?? '',
-				'products'   => $result['products'] ?? array(),
-			)
-		);
+		unset( $result['diagnostic_code'] );
+		return self::response( $result );
 	}
-
 	/**
-	 * Admin connection test.
+	 * Compare.
 	 *
-	 * @return WP_REST_Response|WP_Error
+	 * @param WP_REST_Request $r R.
+	 *
+	 * @return mixed Service result.
 	 */
-	public static function handle_test_connection() {
-		if ( ! Virelo_Settings::get( 'api_key' ) ) {
-			return new WP_Error( 'virelo_no_api_key', __( 'API key is not configured.', 'virelo-shopping-assistant' ), array( 'status' => 400 ) );
+	public static function compare( WP_REST_Request $r ) {
+		return self::response( Virelo_Commerce::compare( (array) $r->get_param( 'ids' ) ) );
+	}
+	/**
+	 * Variants.
+	 *
+	 * @param WP_REST_Request $r R.
+	 *
+	 * @return mixed Service result.
+	 */
+	public static function variants( WP_REST_Request $r ) {
+		return self::response( array( 'products' => Virelo_Commerce::variants( absint( $r->get_param( 'id' ) ) ) ) );
+	}
+	/**
+	 * Handle reindex status.
+	 *
+	 * @return mixed Service result.
+	 */
+	public static function handle_reindex_status() {
+		return self::response( (array) get_option( 'virelo_reindex_state', array( 'status' => 'idle' ) ) );
+	}
+	/**
+	 * Reindex.
+	 *
+	 * @param WP_REST_Request $r R.
+	 *
+	 * @return mixed Service result.
+	 */
+	public static function reindex( WP_REST_Request $r ) {
+		$action = $r->get_param( 'action' );
+		if ( 'cancel' === $action ) {
+			Virelo_Indexer::cancel();
+		} elseif ( 'resume' === $action ) {
+			Virelo_Indexer::resume();
+		} elseif ( ! Virelo_Indexer::queue_full_reindex() ) {
+				return Virelo_Guard::error( 'scheduler', __( 'Action Scheduler could not queue the catalog. Check WooCommerce.', 'virelo-shopping-assistant' ), 503 );
 		}
-		$result = Virelo_Http_Client::chat_json(
+			return self::handle_reindex_status();
+	}
+	/**
+	 * Handle test connection.
+	 *
+	 * @param WP_REST_Request $r R.
+	 *
+	 * @return mixed Service result.
+	 */
+	public static function handle_test_connection( WP_REST_Request $r ) {
+		$result = 'embedding' === $r->get_param( 'purpose' ) ? Virelo_Http_Client::embed( 'Connection test' ) : Virelo_Http_Client::chat_json(
 			array(
 				array(
 					'role'    => 'user',
-					'content' => 'Reply with JSON only: {"ok":true}',
+					'content' => 'Return only JSON: {"ok":true}',
 				),
 			)
 		);
 		if ( is_wp_error( $result ) ) {
-			return new WP_Error(
-				$result->get_error_code(),
-				$result->get_error_message(),
-				array( 'status' => 502 )
-			);
+			return $result;
 		}
-		return rest_ensure_response(
+		if ( 'embedding' !== $r->get_param( 'purpose' ) && true !== ( $result['ok'] ?? false ) ) {
+			return Virelo_Guard::error( 'test_schema', __( 'The connection responded but failed the JSON format test.', 'virelo-shopping-assistant' ), 502 );
+		}
+		return self::response(
 			array(
-				'ok'       => true,
-				'provider' => Virelo_Http_Client::provider(),
-				'api_base' => Virelo_Http_Client::api_base(),
+				'ok'         => true,
+				'dimensions' => 'embedding' === $r->get_param( 'purpose' ) ? count( $result ) : null,
 			)
 		);
 	}
-
 	/**
-	 * Reindex progress for admin UI.
+	 * Settings.
 	 *
-	 * @return WP_REST_Response
+	 * @param WP_REST_Request $r R.
+	 *
+	 * @return mixed Service result.
 	 */
-	public static function handle_reindex_status() {
-		$state = get_option( 'virelo_reindex_state', array() );
-		if ( ! is_array( $state ) ) {
-			$state = array();
+	public static function settings( WP_REST_Request $r ) {
+		$input = $r->get_json_params();
+		if ( ! is_array( $input ) ) {
+			return Virelo_Guard::error( 'settings', __( 'Invalid settings.', 'virelo-shopping-assistant' ), 400 );
 		}
-		return rest_ensure_response(
-			array_merge(
-				array(
-					'status' => 'idle',
-					'total'  => 0,
-					'done'   => 0,
-				),
-				$state
+		if ( ! current_user_can( 'manage_options' ) && array_diff( array_keys( $input ), Virelo_Settings::OPERATIONAL ) ) {
+			return Virelo_Guard::error( 'capability', __( 'Only administrators can change these settings.', 'virelo-shopping-assistant' ), 403 );
+		}
+		$before = Virelo_Indexer::signature();
+		update_option( 'virelo_settings', Virelo_Settings::sanitize( $input ), false );
+		if ( '0' === Virelo_Settings::get( 'conversation_analytics' ) ) {
+			Virelo_Analytics::cleanup_retention();
+		}
+		return self::response(
+			array(
+				'settings'             => Virelo_Settings::safe(),
+				'reindex_required'     => Virelo_Indexer::signature() !== $before,
+				'generated_public_key' => current_user_can( 'manage_options' ) && ! empty( $input['rotate_public_key'] ) ? Virelo_Settings::get( 'public_api_key' ) : null,
 			)
 		);
 	}
-
 	/**
-	 * Durable per-IP (anon) or per-user rate limit via custom table.
+	 * Diagnostics.
 	 *
-	 * @param string $bucket Optional bucket suffix.
-	 * @return true|WP_Error
+	 * @return mixed Service result.
 	 */
-	private static function check_rate_limit( string $bucket = 'query' ) {
+	public static function diagnostics() {
+		return self::response( Virelo_Agency::diagnostics() );
+	}
+	/**
+	 * Reports.
+	 *
+	 * @return mixed Service result.
+	 */
+	public static function reports() {
+		return self::response( Virelo_Analytics::stats() );
+	}
+	/**
+	 * Catalog.
+	 *
+	 * @param WP_REST_Request $r R.
+	 *
+	 * @return mixed Service result.
+	 */
+	public static function catalog( WP_REST_Request $r ) {
 		global $wpdb;
-
-		if ( is_user_logged_in() ) {
-			$limit = (int) Virelo_Settings::get( 'rate_limit_user', 60 );
-			$key   = 'u_' . get_current_user_id() . '_' . $bucket;
-		} else {
-			$limit = (int) Virelo_Settings::get( 'rate_limit_anon', Virelo_Settings::get( 'rate_limit_per_min', 20 ) );
-			$key   = 'a_' . md5( self::client_ip() ) . '_' . $bucket;
-		}
-
-		$table     = Virelo_Installer::rate_limits_table();
-		$now       = time();
-		$start     = $now;
-		$cache_key = 'rate_' . $key;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- write path
-		$wpdb->query(
-			$wpdb->prepare(
-				'INSERT INTO %i (rate_key, window_start, hit_count) VALUES (%s, %d, 1)
-				ON DUPLICATE KEY UPDATE
-					hit_count = IF( ( %d - window_start ) >= %d, 1, hit_count + 1 ),
-					window_start = IF( ( %d - window_start ) >= %d, %d, window_start )',
-				$table,
-				$key,
-				$start,
-				$now,
-				MINUTE_IN_SECONDS,
-				$now,
-				MINUTE_IN_SECONDS,
-				$now
+		$page   = max( 1, min( 10000, absint( $r->get_param( 'page' ) ) ) );
+		$search = '%' . $wpdb->esc_like( mb_substr( sanitize_text_field( (string) $r->get_param( 'search' ) ), 0, 100 ) ) . '%';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bounded administrative catalog reads use the current index generation.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT product_id,variation_id,title,sku,price,stock_status,attributes_json,dimensions,last_indexed_at FROM %i WHERE generation = %s AND (title LIKE %s OR sku LIKE %s) ORDER BY id LIMIT 50 OFFSET %d', Virelo_Installer::table_name(), get_option( 'virelo_active_generation', 'legacy' ), $search, $search, ( $page - 1 ) * 50 ), ARRAY_A ) ?: array();
+		return self::response(
+			array(
+				'rows'     => $rows,
+				'page'     => $page,
+				'has_more' => count( $rows ) === 50,
+				'indexed'  => Virelo_Indexer::indexed_count(),
 			)
 		);
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- immediately after write
-		$count = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT hit_count FROM %i WHERE rate_key = %s',
-				$table,
-				$key
-			)
-		);
-		Virelo_DB::cache_set( $cache_key, $count, 60 );
-
-		if ( $count > $limit ) {
-			return new WP_Error(
-				'virelo_rate_limited',
-				__( 'Too many requests. Please wait a moment and try again.', 'virelo-shopping-assistant' ),
-				array( 'status' => 429 )
-			);
-		}
-
-		return true;
 	}
-
 	/**
-	 * Best-effort client IP (REMOTE_ADDR only).
-	 *
-	 * @return string
-	 */
-	private static function client_ip(): string {
-		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '0.0.0.0';
-		return $ip ? $ip : '0.0.0.0';
-	}
-
-	/**
-	 * Prune stale rate-limit rows.
+	 * Cleanup rate limits.
 	 */
 	public static function cleanup_rate_limits(): void {
-		global $wpdb;
-		$table = Virelo_Installer::rate_limits_table();
-		$cut   = time() - ( 2 * HOUR_IN_SECONDS );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- scheduled prune
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE window_start < %d', $table, $cut ) );
-		delete_option( 'virelo_rate_limit_keys' );
+		Virelo_Guard::cleanup();
 	}
 }

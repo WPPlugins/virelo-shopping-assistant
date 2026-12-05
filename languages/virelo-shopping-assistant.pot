@@ -1,0 +1,1604 @@
+# Copyright (C) 2026 Aamir Iqbal Khan
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-04T22:20:41+00:00\n"
+"Project-Id-Version: Virelo – Shopping Assistant for WooCommerce 2.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wc-ai-shopping-assistant-main\n"
+"X-Domain: virelo-shopping-assistant\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: virelo-shopping-assistant.php:3
+msgid "Virelo – Shopping Assistant for WooCommerce"
+msgstr ""
+
+#. Description of the plugin
+#: virelo-shopping-assistant.php:4
+msgid "Conversational, natural-language product finder for WooCommerce stores."
+msgstr ""
+
+#. Author of the plugin
+#: virelo-shopping-assistant.php:10
+msgid "Aamir Iqbal Khan"
+msgstr ""
+
+#. Author URI of the plugin
+#: virelo-shopping-assistant.php:11
+msgid "https://github.com/AmirIqbalKhan"
+msgstr ""
+
+#: includes/class-admin.php:131
+msgid "Loading Virelo…"
+msgstr ""
+
+#: includes/class-agency.php:106
+msgid "Choose a valid Virelo version 2 preset."
+msgstr ""
+
+#: includes/class-agency.php:109
+msgid "This preset contains non-portable or unknown fields."
+msgstr ""
+
+#: includes/class-agency.php:115
+#: includes/class-agency.php:118
+msgid "A preset field has an invalid type."
+msgstr ""
+
+#: includes/class-agency.php:136
+msgid "Invalid source mapping."
+msgstr ""
+
+#: includes/class-agency.php:186
+msgid "Map the source pages and review the current differences before applying."
+msgstr ""
+
+#: includes/class-agency.php:274
+msgid "Save a test question first."
+msgstr ""
+
+#: includes/class-agency.php:295
+msgid "Verify the selected pages, product variants, consent text, budgets and a complete cart journey. Re-run the saved tests after catalog, provider or theme changes. Passing these tests does not guarantee WordPress.org approval."
+msgstr ""
+
+#: includes/class-agent.php:98
+msgid "These products match your search. Prices and availability are checked against the store."
+msgstr ""
+
+#: includes/class-agent.php:98
+msgid "No available products match those preferences. Try another category or remove a preference."
+msgstr ""
+
+#: includes/class-analytics.php:106
+msgid "This result does not belong to the current session."
+msgstr ""
+
+#: includes/class-analytics.php:142
+msgid "Reported tokens when available; conservative reservations otherwise. This is not a billing total."
+msgstr ""
+
+#: includes/class-guard.php:86
+msgid "Please wait a minute before trying again."
+msgstr ""
+
+#: includes/class-guard.php:142
+msgid "AI is busy. Local search is still available."
+msgstr ""
+
+#: includes/class-guard.php:152
+msgid "The daily AI budget is reached. Local search is still available."
+msgstr ""
+
+#: includes/class-http-client.php:118
+msgid "Choose an embedding-capable provider or local search."
+msgstr ""
+
+#: includes/class-http-client.php:121
+msgid "This embedding model has retired. Select a replacement and rebuild the catalog."
+msgstr ""
+
+#: includes/class-http-client.php:140
+msgid "Local search is active."
+msgstr ""
+
+#: includes/class-http-client.php:156
+msgid "Select a WordPress connector and a model first."
+msgstr ""
+
+#: includes/class-http-client.php:176
+msgid "This WordPress connector cannot generate text."
+msgstr ""
+
+#: includes/class-http-client.php:180
+#: includes/class-http-client.php:185
+msgid "The selected WordPress connector is unavailable."
+msgstr ""
+
+#: includes/class-http-client.php:183
+#: includes/class-provider-adapter.php:127
+#: includes/class-provider-adapter.php:131
+msgid "The AI answer could not be validated."
+msgstr ""
+
+#: includes/class-indexer.php:313
+msgid "A catalog row could not be saved."
+msgstr ""
+
+#: includes/class-knowledge.php:115
+msgid "Here is what the store has published. Open the source for the full policy."
+msgstr ""
+
+#: includes/class-knowledge.php:115
+msgid "I do not have a published store source that answers that. Please contact the store for confirmation."
+msgstr ""
+
+#: includes/class-openai-adapter.php:55
+msgid "Invalid embedding response."
+msgstr ""
+
+#: includes/class-openai-adapter.php:61
+msgid "The embedding response was incomplete."
+msgstr ""
+
+#: includes/class-privacy.php:22
+#: includes/class-privacy.php:32
+msgid "Virelo shopping assistant"
+msgstr ""
+
+#: includes/class-privacy.php:42
+msgid "Our shopping assistant uses a session cookie and retains bounded conversation context for up to 24 hours. You can delete the current session in the assistant. If enabled by this store, AI providers receive your message, recent conversation context, and selected catalog or policy content. Optional conversation analytics retain messages for the period selected by the store (30 days by default). Aggregate counts contain no conversation text. Browser voice input, when enabled and used, may send audio to the browser vendor. Contact the store for its configured providers and retention period."
+msgstr ""
+
+#: includes/class-privacy.php:85
+msgid "Clicked products"
+msgstr ""
+
+#: includes/class-privacy.php:91
+#: includes/class-widget.php:190
+#: assets/js/admin.js:713
+msgid "Shopping assistant"
+msgstr ""
+
+#: includes/class-provider-adapter.php:52
+msgid "This connection does not support embeddings."
+msgstr ""
+
+#: includes/class-provider-adapter.php:67
+msgid "Select a model and save credentials for this connection."
+msgstr ""
+
+#: includes/class-provider-adapter.php:70
+msgid "An HTTPS public API endpoint is required."
+msgstr ""
+
+#: includes/class-provider-adapter.php:97
+msgid "The AI connection is temporarily unavailable."
+msgstr ""
+
+#. translators: %d: HTTP response code.
+#: includes/class-provider-adapter.php:102
+#, php-format
+msgid "The provider returned HTTP %d. Check the connection and model in Settings."
+msgstr ""
+
+#: includes/class-provider-adapter.php:106
+msgid "The provider returned an invalid response."
+msgstr ""
+
+#: includes/class-providers.php:52
+msgid "Custom OpenAI-compatible service"
+msgstr ""
+
+#: includes/class-rest.php:89
+msgid "The shopping assistant is currently paused."
+msgstr ""
+
+#: includes/class-rest.php:100
+msgid "Open the assistant on this store to continue."
+msgstr ""
+
+#: includes/class-rest.php:110
+msgid "POST is required."
+msgstr ""
+
+#: includes/class-rest.php:162
+msgid "Enter between 1 and 500 characters."
+msgstr ""
+
+#: includes/class-rest.php:200
+msgid "A unique request identifier is required."
+msgstr ""
+
+#: includes/class-rest.php:204
+msgid "Your previous search is still running. Please wait."
+msgstr ""
+
+#: includes/class-rest.php:208
+msgid "This request has already been submitted."
+msgstr ""
+
+#: includes/class-rest.php:322
+msgid "Action Scheduler could not queue the catalog. Check WooCommerce."
+msgstr ""
+
+#: includes/class-rest.php:346
+msgid "The connection responded but failed the JSON format test."
+msgstr ""
+
+#: includes/class-rest.php:365
+msgid "Invalid settings."
+msgstr ""
+
+#: includes/class-rest.php:368
+msgid "Only administrators can change these settings."
+msgstr ""
+
+#: includes/class-session.php:88
+msgid "Reload the assistant on this store to continue."
+msgstr ""
+
+#: includes/class-session.php:94
+msgid "Your session expired. Reopen the assistant to continue."
+msgstr ""
+
+#: includes/class-session.php:119
+msgid "Could not start a session. Please try again."
+msgstr ""
+
+#: includes/class-settings.php:35
+#: blocks/virelo-assistant/editor.js:61
+msgid "Virelo"
+msgstr ""
+
+#: includes/class-widget.php:191
+msgid "Close assistant"
+msgstr ""
+
+#: includes/class-widget.php:192
+#: assets/js/admin.js:729
+msgid "What are you looking for?"
+msgstr ""
+
+#: includes/class-widget.php:193
+#: assets/js/admin.js:734
+msgid "Tell me what matters: a budget, a size, or a good place to start."
+msgstr ""
+
+#: includes/class-widget.php:194
+#: assets/js/admin.js:724
+msgid "A LITTLE HELP FINDING IT"
+msgstr ""
+
+#: includes/class-widget.php:195
+#: assets/js/admin.js:768
+msgid "Describe what you need…"
+msgstr ""
+
+#: includes/class-widget.php:196
+msgid "Send message"
+msgstr ""
+
+#: includes/class-widget.php:197
+#: assets/js/admin.js:1091
+#: assets/js/admin.js:1517
+msgid "Search"
+msgstr ""
+
+#: includes/class-widget.php:198
+msgid "Privacy"
+msgstr ""
+
+#: includes/class-widget.php:199
+msgid "Contact the store"
+msgstr ""
+
+#: includes/class-widget.php:200
+#: assets/js/admin.js:777
+msgid "AI assisted · Live store facts"
+msgstr ""
+
+#: includes/class-widget.php:201
+#: assets/js/admin.js:357
+#: assets/js/admin.js:776
+msgid "Local catalog search"
+msgstr ""
+
+#: includes/class-widget.php:202
+msgid "AI can make mistakes. Product prices and availability are checked against this store."
+msgstr ""
+
+#: includes/class-widget.php:203
+msgid "Searching the store…"
+msgstr ""
+
+#: includes/class-widget.php:204
+#: assets/js/admin.js:30
+msgid "The request failed. Please try again."
+msgstr ""
+
+#: includes/class-widget.php:205
+msgid "Try again"
+msgstr ""
+
+#: includes/class-widget.php:206
+msgid "Stop waiting"
+msgstr ""
+
+#: includes/class-widget.php:207
+msgid "Stopped waiting for that answer."
+msgstr ""
+
+#: includes/class-widget.php:208
+msgid "AI is unavailable right now. These are local catalog matches."
+msgstr ""
+
+#: includes/class-widget.php:209
+msgid "Your preferences"
+msgstr ""
+
+#: includes/class-widget.php:210
+msgid "Remove preference"
+msgstr ""
+
+#: includes/class-widget.php:211
+msgid "Delete conversation"
+msgstr ""
+
+#: includes/class-widget.php:212
+msgid "Delete this conversation and its saved activity?"
+msgstr ""
+
+#: includes/class-widget.php:213
+msgid "Conversation deleted."
+msgstr ""
+
+#: includes/class-widget.php:214
+msgid "Compare"
+msgstr ""
+
+#: includes/class-widget.php:215
+msgid "Compare up to three products. Remove one to add another."
+msgstr ""
+
+#: includes/class-widget.php:216
+msgid "Product comparison"
+msgstr ""
+
+#: includes/class-widget.php:217
+msgid "Clear selection"
+msgstr ""
+
+#: includes/class-widget.php:218
+msgid "Not provided"
+msgstr ""
+
+#: includes/class-widget.php:219
+msgid "Price"
+msgstr ""
+
+#: includes/class-widget.php:220
+#: assets/js/admin.js:1109
+msgid "Availability"
+msgstr ""
+
+#: includes/class-widget.php:221
+msgid "In stock"
+msgstr ""
+
+#: includes/class-widget.php:222
+msgid "Available on backorder"
+msgstr ""
+
+#: includes/class-widget.php:223
+msgid "View product"
+msgstr ""
+
+#: includes/class-widget.php:224
+msgid "Add to cart"
+msgstr ""
+
+#: includes/class-widget.php:225
+msgid "Added to cart"
+msgstr ""
+
+#: includes/class-widget.php:226
+msgid "Adding…"
+msgstr ""
+
+#: includes/class-widget.php:227
+msgid "The cart could not be updated. Check the product page or try again."
+msgstr ""
+
+#: includes/class-widget.php:228
+msgid "Your cart"
+msgstr ""
+
+#: includes/class-widget.php:229
+msgid "View cart"
+msgstr ""
+
+#: includes/class-widget.php:230
+msgid "Your cart is empty."
+msgstr ""
+
+#: includes/class-widget.php:231
+msgid "Quantity"
+msgstr ""
+
+#: includes/class-widget.php:232
+msgid "Update quantity"
+msgstr ""
+
+#: includes/class-widget.php:233
+msgid "Remove"
+msgstr ""
+
+#: includes/class-widget.php:234
+msgid "Cart updated"
+msgstr ""
+
+#: includes/class-widget.php:235
+msgid "Choose a variation"
+msgstr ""
+
+#: includes/class-widget.php:236
+msgid "Select an option"
+msgstr ""
+
+#: includes/class-widget.php:237
+msgid "For all options, open the product page."
+msgstr ""
+
+#: includes/class-widget.php:238
+msgid "Store source"
+msgstr ""
+
+#: includes/class-widget.php:239
+msgid "Use voice input"
+msgstr ""
+
+#: includes/class-widget.php:240
+msgid "Voice input may send audio to your browser vendor. Continue?"
+msgstr ""
+
+#: includes/class-widget.php:241
+msgid "Listening…"
+msgstr ""
+
+#: includes/class-widget.php:242
+msgid "Powered by Virelo"
+msgstr ""
+
+#: virelo-shopping-assistant.php:88
+msgid "Virelo – Shopping Assistant for WooCommerce requires PHP 8.1+ and WooCommerce 8.0+."
+msgstr ""
+
+#: assets/js/admin.js:10
+msgid "Overview"
+msgstr ""
+
+#: assets/js/admin.js:11
+#: assets/js/admin.js:352
+msgid "Assistant"
+msgstr ""
+
+#: assets/js/admin.js:12
+#: assets/js/admin.js:366
+msgid "Knowledge"
+msgstr ""
+
+#: assets/js/admin.js:13
+#: assets/js/admin.js:361
+msgid "Catalog"
+msgstr ""
+
+#: assets/js/admin.js:14
+#: assets/js/admin.js:371
+msgid "Test Lab"
+msgstr ""
+
+#: assets/js/admin.js:15
+msgid "Reports"
+msgstr ""
+
+#: assets/js/admin.js:16
+msgid "Settings"
+msgstr ""
+
+#: assets/js/admin.js:128
+msgid "Settings saved. Rebuild the catalog to use the new search configuration."
+msgstr ""
+
+#: assets/js/admin.js:132
+msgid "Settings saved."
+msgstr ""
+
+#: assets/js/admin.js:251
+msgid "Site"
+msgstr ""
+
+#: assets/js/admin.js:252
+msgid "Generated"
+msgstr ""
+
+#: assets/js/admin.js:253
+msgid "Plugin"
+msgstr ""
+
+#: assets/js/admin.js:257
+msgid "Indexed rows"
+msgstr ""
+
+#: assets/js/admin.js:258
+msgid "Selected sources"
+msgstr ""
+
+#: assets/js/admin.js:259
+msgid "Operating mode"
+msgstr ""
+
+#: assets/js/admin.js:261
+msgid "Raw conversation analytics"
+msgstr ""
+
+#: assets/js/admin.js:271
+msgid "Agency handover"
+msgstr ""
+
+#: assets/js/admin.js:280
+msgid "Verification questions"
+msgstr ""
+
+#: assets/js/admin.js:288
+#: assets/js/admin.js:1250
+#: assets/js/admin.js:1360
+msgid "Passed"
+msgstr ""
+
+#: assets/js/admin.js:289
+#: assets/js/admin.js:1358
+msgid "Review needed"
+msgstr ""
+
+#: assets/js/admin.js:299
+msgid "Before handover"
+msgstr ""
+
+#: assets/js/admin.js:319
+msgid "STORE READINESS"
+msgstr ""
+
+#: assets/js/admin.js:324
+msgid "Ready for your next shopper."
+msgstr ""
+
+#: assets/js/admin.js:329
+msgid "Set up, verify, and hand over a shopping assistant that knows this store."
+msgstr ""
+
+#: assets/js/admin.js:343
+msgid "Open storefront"
+msgstr ""
+
+#: assets/js/admin.js:354
+msgid "Live"
+msgstr ""
+
+#: assets/js/admin.js:355
+msgid "Paused"
+msgstr ""
+
+#: assets/js/admin.js:358
+msgid "AI with local fallback"
+msgstr ""
+
+#: assets/js/admin.js:363
+msgid "Searchable product rows"
+msgstr ""
+
+#: assets/js/admin.js:368
+msgid "Published sources and FAQs"
+msgstr ""
+
+#: assets/js/admin.js:373
+msgid "Saved verification questions"
+msgstr ""
+
+#: assets/js/admin.js:389
+msgid "Your setup checklist"
+msgstr ""
+
+#: assets/js/admin.js:390
+msgid "A repeatable path from installation to client handover."
+msgstr ""
+
+#: assets/js/admin.js:400
+msgid "Check the store environment"
+msgstr ""
+
+#: assets/js/admin.js:404
+msgid "WooCommerce and background indexing are available."
+msgstr ""
+
+#: assets/js/admin.js:412
+msgid "Choose how the assistant searches"
+msgstr ""
+
+#: assets/js/admin.js:417
+msgid "Local search is active. No provider credentials required."
+msgstr ""
+
+#: assets/js/admin.js:421
+msgid "Verify both the chat and embedding connections."
+msgstr ""
+
+#: assets/js/admin.js:429
+msgid "Prepare the catalog"
+msgstr ""
+
+#: assets/js/admin.js:430
+msgid "Build the index and review missing product attributes."
+msgstr ""
+
+#: assets/js/admin.js:438
+msgid "Add the store’s policies"
+msgstr ""
+
+#: assets/js/admin.js:439
+msgid "Choose published pages and add approved FAQ answers."
+msgstr ""
+
+#: assets/js/admin.js:449
+msgid "Verify real shopping questions"
+msgstr ""
+
+#: assets/js/admin.js:453
+msgid "Save expected products and run the Test Lab."
+msgstr ""
+
+#: assets/js/admin.js:461
+msgid "Enable the storefront"
+msgstr ""
+
+#: assets/js/admin.js:462
+msgid "Check a full conversation and cart action before handover."
+msgstr ""
+
+#: assets/js/admin.js:494
+msgid "Download handover report"
+msgstr ""
+
+#: assets/js/admin.js:499
+msgid "Environment"
+msgstr ""
+
+#: assets/js/admin.js:500
+msgid "Local diagnostics. No data is sent to Virelo."
+msgstr ""
+
+#: assets/js/admin.js:512
+msgid "Catalog index"
+msgstr ""
+
+#: assets/js/admin.js:513
+#: assets/js/admin.js:944
+msgid "Idle"
+msgstr ""
+
+#: assets/js/admin.js:516
+msgid "Search engine"
+msgstr ""
+
+#: assets/js/admin.js:518
+msgid "FULLTEXT + semantic options"
+msgstr ""
+
+#: assets/js/admin.js:522
+msgid "Lexical scan fallback"
+msgstr ""
+
+#: assets/js/admin.js:525
+msgid "Conversation analytics"
+msgstr ""
+
+#: assets/js/admin.js:527
+msgid "Enabled"
+msgstr ""
+
+#: assets/js/admin.js:528
+msgid "Off"
+msgstr ""
+
+#: assets/js/admin.js:536
+msgid "The 10,000-row capacity target must be verified on your hosting environment."
+msgstr ""
+
+#: assets/js/admin.js:552
+msgid "Assistant identity"
+msgstr ""
+
+#: assets/js/admin.js:553
+msgid "Use the client’s store name and a readable accent."
+msgstr ""
+
+#: assets/js/admin.js:559
+msgid "Assistant name"
+msgstr ""
+
+#: assets/js/admin.js:563
+msgid "Accent color"
+msgstr ""
+
+#: assets/js/admin.js:568
+msgid "Enable the storefront assistant"
+msgstr ""
+
+#: assets/js/admin.js:572
+msgid "This also controls access to shopping queries."
+msgstr ""
+
+#: assets/js/admin.js:579
+msgid "Show the floating launcher"
+msgstr ""
+
+#: assets/js/admin.js:583
+msgid "Automatic search placement"
+msgstr ""
+
+#: assets/js/admin.js:589
+msgid "No automatic search bar"
+msgstr ""
+
+#: assets/js/admin.js:593
+msgid "At the start of the page"
+msgstr ""
+
+#: assets/js/admin.js:599
+msgid "Placement mode"
+msgstr ""
+
+#: assets/js/admin.js:605
+msgid "Floating and embedded"
+msgstr ""
+
+#: assets/js/admin.js:607
+#: blocks/virelo-assistant/editor.js:43
+msgid "Floating"
+msgstr ""
+
+#: assets/js/admin.js:608
+msgid "Embedded"
+msgstr ""
+
+#: assets/js/admin.js:613
+msgid "Conversation starters"
+msgstr ""
+
+#: assets/js/admin.js:614
+msgid "Leave empty to use categories from the catalog."
+msgstr ""
+
+#: assets/js/admin.js:624
+msgid "One question per line, up to six"
+msgstr ""
+
+#: assets/js/admin.js:639
+msgid "Disclosure and contact"
+msgstr ""
+
+#: assets/js/admin.js:640
+msgid "Help shoppers understand the assistant and reach a person."
+msgstr ""
+
+#: assets/js/admin.js:646
+msgid "Store contact page"
+msgstr ""
+
+#: assets/js/admin.js:651
+msgid "Show “Powered by Virelo”"
+msgstr ""
+
+#: assets/js/admin.js:655
+msgid "Allow optional voice input"
+msgstr ""
+
+#: assets/js/admin.js:656
+msgid "Browser speech recognition may use the browser vendor’s external service. Shoppers must choose to start it."
+msgstr ""
+
+#: assets/js/admin.js:663
+msgid "Embed in the store"
+msgstr ""
+
+#: assets/js/admin.js:664
+msgid "Use the block editor or a shortcode."
+msgstr ""
+
+#: assets/js/admin.js:686
+msgid "Live appearance preview"
+msgstr ""
+
+#: assets/js/admin.js:690
+msgid "Desktop"
+msgstr ""
+
+#: assets/js/admin.js:691
+msgid "Mobile"
+msgstr ""
+
+#: assets/js/admin.js:753
+msgid "From this store’s catalog"
+msgstr ""
+
+#: assets/js/admin.js:784
+msgid "Preview uses actual catalog items. Run shopping questions in the Test Lab."
+msgstr ""
+
+#: assets/js/admin.js:794
+msgid "Store knowledge"
+msgstr ""
+
+#: assets/js/admin.js:795
+msgid "An administrator manages policy sources and approved answers."
+msgstr ""
+
+#: assets/js/admin.js:804
+msgid "sources configured."
+msgstr ""
+
+#: assets/js/admin.js:811
+msgid "Published policy pages"
+msgstr ""
+
+#: assets/js/admin.js:812
+msgid "Only selected, currently public pages can be quoted. Private or removed pages stop being used."
+msgstr ""
+
+#: assets/js/admin.js:819
+msgid "Filter pages…"
+msgstr ""
+
+#: assets/js/admin.js:820
+msgid "Filter pages"
+msgstr ""
+
+#: assets/js/admin.js:855
+msgid "Updated"
+msgstr ""
+
+#: assets/js/admin.js:864
+msgid "Up to 200 published pages are shown. Review the date and contents before selecting a page."
+msgstr ""
+
+#: assets/js/admin.js:871
+msgid "Approved answers"
+msgstr ""
+
+#: assets/js/admin.js:872
+msgid "Write store-specific answers. They are quoted as store FAQs."
+msgstr ""
+
+#: assets/js/admin.js:883
+#: assets/js/admin.js:1249
+#: assets/js/admin.js:1269
+msgid "Question"
+msgstr ""
+
+#: assets/js/admin.js:898
+msgid "Answer"
+msgstr ""
+
+#: assets/js/admin.js:912
+msgid "Remove answer"
+msgstr ""
+
+#: assets/js/admin.js:922
+msgid "Add an answer"
+msgstr ""
+
+#: assets/js/admin.js:935
+msgid "Catalog health"
+msgstr ""
+
+#: assets/js/admin.js:936
+msgid "A replacement index becomes active only after every product has been processed successfully."
+msgstr ""
+
+#: assets/js/admin.js:948
+msgid "Rebuild catalog"
+msgstr ""
+
+#: assets/js/admin.js:954
+msgid "Resume / retry"
+msgstr ""
+
+#: assets/js/admin.js:960
+msgid "Cancel indexing"
+msgstr ""
+
+#: assets/js/admin.js:970
+msgid "Successful"
+msgstr ""
+
+#: assets/js/admin.js:971
+#: assets/js/admin.js:1361
+msgid "Failed"
+msgstr ""
+
+#: assets/js/admin.js:972
+msgid "Skipped"
+msgstr ""
+
+#: assets/js/admin.js:973
+msgid "Source products"
+msgstr ""
+
+#: assets/js/admin.js:990
+msgid "Catalog progress"
+msgstr ""
+
+#: assets/js/admin.js:994
+msgid "Last failure:"
+msgstr ""
+
+#: assets/js/admin.js:1001
+msgid "Search configuration"
+msgstr ""
+
+#: assets/js/admin.js:1002
+msgid "Variation mode includes simple products and individual available variations."
+msgstr ""
+
+#: assets/js/admin.js:1008
+msgid "Index mode"
+msgstr ""
+
+#: assets/js/admin.js:1014
+msgid "Simple products and variations"
+msgstr ""
+
+#: assets/js/admin.js:1019
+msgid "Parent products"
+msgstr ""
+
+#: assets/js/admin.js:1024
+msgid "Synonyms"
+msgstr ""
+
+#: assets/js/admin.js:1026
+msgid "One group per line, for example: sneakers = trainers, shoes"
+msgstr ""
+
+#: assets/js/admin.js:1034
+msgid "Exclude product IDs"
+msgstr ""
+
+#: assets/js/admin.js:1047
+msgid "Recent catalog update failures"
+msgstr ""
+
+#: assets/js/admin.js:1048
+msgid "These updates failed and are also recorded in WooCommerce Scheduled Actions. Resolve the connection issue and rebuild the catalog to retry."
+msgstr ""
+
+#: assets/js/admin.js:1061
+msgid "Indexed products"
+msgstr ""
+
+#: assets/js/admin.js:1062
+msgid "Missing attributes limit comparisons and preference matching."
+msgstr ""
+
+#: assets/js/admin.js:1079
+msgid "Search title or SKU"
+msgstr ""
+
+#: assets/js/admin.js:1083
+msgid "Search indexed products"
+msgstr ""
+
+#: assets/js/admin.js:1107
+msgid "Product"
+msgstr ""
+
+#: assets/js/admin.js:1108
+msgid "SKU"
+msgstr ""
+
+#: assets/js/admin.js:1110
+msgid "Attributes"
+msgstr ""
+
+#: assets/js/admin.js:1111
+msgid "Indexed"
+msgstr ""
+
+#: assets/js/admin.js:1130
+msgid "Variation"
+msgstr ""
+
+#: assets/js/admin.js:1144
+msgid "Missing"
+msgstr ""
+
+#: assets/js/admin.js:1158
+msgid "No indexed products yet. Build the catalog to begin."
+msgstr ""
+
+#: assets/js/admin.js:1171
+msgid "Previous"
+msgstr ""
+
+#: assets/js/admin.js:1179
+msgid "Page"
+msgstr ""
+
+#: assets/js/admin.js:1182
+msgid "Next"
+msgstr ""
+
+#: assets/js/admin.js:1195
+msgid "Verify the assistant before handover"
+msgstr ""
+
+#: assets/js/admin.js:1199
+msgid "Save real client questions and expected products. A response without expectations still needs human review."
+msgstr ""
+
+#: assets/js/admin.js:1208
+msgid "Stop after this question"
+msgstr ""
+
+#: assets/js/admin.js:1209
+msgid "Run saved questions"
+msgstr ""
+
+#: assets/js/admin.js:1215
+msgid "Save questions"
+msgstr ""
+
+#: assets/js/admin.js:1221
+msgid "Questions saved."
+msgstr ""
+
+#: assets/js/admin.js:1228
+msgid "Add a question"
+msgstr ""
+
+#: assets/js/admin.js:1243
+msgid "Export results"
+msgstr ""
+
+#: assets/js/admin.js:1251
+msgid "Needs review"
+msgstr ""
+
+#: assets/js/admin.js:1252
+msgid "Latency ms"
+msgstr ""
+
+#: assets/js/admin.js:1274
+msgid "Shopping question"
+msgstr ""
+
+#: assets/js/admin.js:1291
+msgid "Expected product / variation IDs in top three"
+msgstr ""
+
+#: assets/js/admin.js:1316
+msgid "Expected preferences, e.g. blue under €80"
+msgstr ""
+
+#: assets/js/admin.js:1344
+msgid "Require a published source"
+msgstr ""
+
+#: assets/js/admin.js:1347
+msgid "Remove question"
+msgstr ""
+
+#: assets/js/admin.js:1387
+msgid "Evidence and checks"
+msgstr ""
+
+#: assets/js/admin.js:1414
+msgid "Store activity"
+msgstr ""
+
+#: assets/js/admin.js:1415
+msgid "Aggregate counts for the last 30 days. No raw conversation text is included in these metrics."
+msgstr ""
+
+#: assets/js/admin.js:1424
+msgid "Searches"
+msgstr ""
+
+#: assets/js/admin.js:1428
+msgid "With matches"
+msgstr ""
+
+#: assets/js/admin.js:1432
+msgid "Product clicks"
+msgstr ""
+
+#: assets/js/admin.js:1436
+msgid "Verified cart actions"
+msgstr ""
+
+#: assets/js/admin.js:1453
+msgid "Daily searches over the last 30 days"
+msgstr ""
+
+#: assets/js/admin.js:1484
+msgid "Activity will appear here after shoppers use the assistant."
+msgstr ""
+
+#: assets/js/admin.js:1491
+msgid "Unmatched demand"
+msgstr ""
+
+#: assets/js/admin.js:1493
+msgid "Opt-in retained searches with no matches. Review for catalog gaps; these messages may contain personal data."
+msgstr ""
+
+#: assets/js/admin.js:1497
+msgid "Conversation analytics are off. An administrator can enable them in Privacy settings."
+msgstr ""
+
+#: assets/js/admin.js:1522
+msgid "Count"
+msgstr ""
+
+#: assets/js/admin.js:1542
+msgid "AI usage"
+msgstr ""
+
+#: assets/js/admin.js:1550
+msgid "Provider requests"
+msgstr ""
+
+#: assets/js/admin.js:1556
+msgid "Tokens / reservations"
+msgstr ""
+
+#: assets/js/admin.js:1562
+msgid "Provider errors"
+msgstr ""
+
+#: assets/js/admin.js:1566
+msgid "Export usage CSV"
+msgstr ""
+
+#: assets/js/admin.js:1599
+msgid "Administrator settings"
+msgstr ""
+
+#: assets/js/admin.js:1600
+msgid "Provider credentials, privacy, budgets, integrations and preset imports are managed by an administrator."
+msgstr ""
+
+#: assets/js/admin.js:1609
+msgid "Connection mode"
+msgstr ""
+
+#: assets/js/admin.js:1610
+msgid "Local search works without an AI account. External requests require explicit enablement."
+msgstr ""
+
+#: assets/js/admin.js:1616
+msgid "How answers are selected"
+msgstr ""
+
+#: assets/js/admin.js:1622
+msgid "Local search only"
+msgstr ""
+
+#: assets/js/admin.js:1626
+msgid "Client-owned provider connection"
+msgstr ""
+
+#: assets/js/admin.js:1633
+msgid "WordPress AI connector"
+msgstr ""
+
+#: assets/js/admin.js:1639
+msgid "Allow external AI requests"
+msgstr ""
+
+#: assets/js/admin.js:1640
+msgid "Messages, recent context, selected product details and catalog text may be sent to the selected service. Confirm its terms and privacy policy with the client."
+msgstr ""
+
+#: assets/js/admin.js:1648
+msgid "Chat connection"
+msgstr ""
+
+#: assets/js/admin.js:1649
+msgid "Choose a current model supported by the client’s account. Virelo never silently switches providers."
+msgstr ""
+
+#: assets/js/admin.js:1656
+msgid "WordPress connector provider ID"
+msgstr ""
+
+#: assets/js/admin.js:1663
+msgid "Provider"
+msgstr ""
+
+#: assets/js/admin.js:1673
+msgid "Chat model ID"
+msgstr ""
+
+#: assets/js/admin.js:1678
+msgid "API base URL"
+msgstr ""
+
+#: assets/js/admin.js:1680
+msgid "Preset providers use their official endpoint. Select Custom for another service."
+msgstr ""
+
+#: assets/js/admin.js:1688
+msgid "Replace chat API key"
+msgstr ""
+
+#: assets/js/admin.js:1691
+msgid "A key is saved for this connection. Leave blank to keep it."
+msgstr ""
+
+#: assets/js/admin.js:1695
+msgid "No saved key for this connection."
+msgstr ""
+
+#: assets/js/admin.js:1702
+msgid "Delete saved chat key"
+msgstr ""
+
+#: assets/js/admin.js:1708
+msgid "Request JSON output format"
+msgstr ""
+
+#: assets/js/admin.js:1709
+msgid "Disable only when the selected compatible service does not support response_format. Answers are still validated."
+msgstr ""
+
+#: assets/js/admin.js:1715
+msgid "Test saved chat connection"
+msgstr ""
+
+#: assets/js/admin.js:1720
+msgid "Chat connection and JSON response verified."
+msgstr ""
+
+#: assets/js/admin.js:1729
+msgid "Catalog embeddings"
+msgstr ""
+
+#: assets/js/admin.js:1730
+msgid "Configure independently from chat. Rebuild the catalog after changing the model."
+msgstr ""
+
+#: assets/js/admin.js:1736
+msgid "Retrieval mode"
+msgstr ""
+
+#: assets/js/admin.js:1742
+msgid "Local lexical search"
+msgstr ""
+
+#: assets/js/admin.js:1746
+msgid "Lexical + API embeddings"
+msgstr ""
+
+#: assets/js/admin.js:1756
+msgid "Embedding provider"
+msgstr ""
+
+#: assets/js/admin.js:1765
+msgid "Embedding API base URL"
+msgstr ""
+
+#: assets/js/admin.js:1770
+msgid "Embedding model ID"
+msgstr ""
+
+#: assets/js/admin.js:1774
+msgid "Replace embedding API key"
+msgstr ""
+
+#: assets/js/admin.js:1780
+msgid "A key is saved for this connection."
+msgstr ""
+
+#: assets/js/admin.js:1784
+msgid "Save a separate embedding credential."
+msgstr ""
+
+#: assets/js/admin.js:1790
+msgid "Delete saved embedding key"
+msgstr ""
+
+#: assets/js/admin.js:1798
+msgid "Test saved embeddings"
+msgstr ""
+
+#: assets/js/admin.js:1806
+msgid "Embedding dimensions:"
+msgstr ""
+
+#: assets/js/admin.js:1818
+msgid "Usage protection"
+msgstr ""
+
+#: assets/js/admin.js:1819
+msgid "Limits apply to external AI calls, including indexing. Search remains local when AI capacity is exhausted."
+msgstr ""
+
+#: assets/js/admin.js:1828
+msgid "Daily AI request limit"
+msgstr ""
+
+#: assets/js/admin.js:1833
+msgid "Daily token limit"
+msgstr ""
+
+#: assets/js/admin.js:1838
+msgid "Concurrent AI requests"
+msgstr ""
+
+#: assets/js/admin.js:1843
+msgid "Guest requests per minute"
+msgstr ""
+
+#: assets/js/admin.js:1848
+msgid "Account requests per minute"
+msgstr ""
+
+#: assets/js/admin.js:1856
+msgid "Site requests per minute"
+msgstr ""
+
+#: assets/js/admin.js:1862
+msgid "Privacy and removal"
+msgstr ""
+
+#: assets/js/admin.js:1863
+msgid "Session history expires within 24 hours. Aggregate reports retain 90 days of counts."
+msgstr ""
+
+#: assets/js/admin.js:1869
+msgid "Keep short-lived conversation context"
+msgstr ""
+
+#: assets/js/admin.js:1873
+msgid "Turn off to avoid storing raw messages in session history. Preferences remain available."
+msgstr ""
+
+#: assets/js/admin.js:1880
+msgid "Opt in to raw conversation analytics"
+msgstr ""
+
+#: assets/js/admin.js:1884
+msgid "Messages are stored locally for demand analysis. Update the store’s privacy policy before enabling."
+msgstr ""
+
+#: assets/js/admin.js:1891
+msgid "Conversation analytics retention in days"
+msgstr ""
+
+#: assets/js/admin.js:1899
+msgid "Retain Virelo data on uninstall"
+msgstr ""
+
+#: assets/js/admin.js:1903
+msgid "By default, uninstall removes only Virelo-owned data. Deactivation retains data."
+msgstr ""
+
+#: assets/js/admin.js:1910
+msgid "Agency presets"
+msgstr ""
+
+#: assets/js/admin.js:1911
+msgid "Export reusable configuration without credentials, conversations or product/page IDs."
+msgstr ""
+
+#: assets/js/admin.js:1918
+msgid "Export preset"
+msgstr ""
+
+#: assets/js/admin.js:1929
+msgid "Import a preset JSON file"
+msgstr ""
+
+#: assets/js/admin.js:1939
+msgid "Preset must be smaller than 64 KB."
+msgstr ""
+
+#: assets/js/admin.js:1958
+msgid "Map source:"
+msgstr ""
+
+#: assets/js/admin.js:1976
+msgid "Select a published page"
+msgstr ""
+
+#: assets/js/admin.js:1988
+msgid "Preview configuration changes"
+msgstr ""
+
+#: assets/js/admin.js:2010
+msgid "Map all source pages before applying."
+msgstr ""
+
+#: assets/js/admin.js:2016
+msgid "Apply reviewed preset"
+msgstr ""
+
+#: assets/js/admin.js:2033
+msgid "Preset applied. Verify this store before enabling it."
+msgstr ""
+
+#: assets/js/admin.js:2047
+msgid "Integrations"
+msgstr ""
+
+#: assets/js/admin.js:2048
+msgid "Enable only destinations approved by the store administrator."
+msgstr ""
+
+#: assets/js/admin.js:2054
+msgid "Enable the authenticated search API"
+msgstr ""
+
+#: assets/js/admin.js:2060
+msgid "Generate / rotate API access key"
+msgstr ""
+
+#: assets/js/admin.js:2068
+msgid "Delete API access key"
+msgstr ""
+
+#: assets/js/admin.js:2077
+msgid "Copy this key into the server-side integration. It is shown only after rotation."
+msgstr ""
+
+#: assets/js/admin.js:2086
+msgid "Send query-completion webhooks"
+msgstr ""
+
+#: assets/js/admin.js:2093
+msgid "Approved HTTPS webhook URL"
+msgstr ""
+
+#: assets/js/admin.js:2095
+msgid "Receives product IDs, count and timestamp. No shopper message or session identifier."
+msgstr ""
+
+#: assets/js/admin.js:2127
+msgid "Virelo workspace"
+msgstr ""
+
+#: assets/js/admin.js:2147
+msgid "Storefront live"
+msgstr ""
+
+#: assets/js/admin.js:2148
+msgid "Storefront paused"
+msgstr ""
+
+#: assets/js/admin.js:2154
+msgid "Built for this store."
+msgstr ""
+
+#: assets/js/admin.js:2167
+msgid "WooCommerce"
+msgstr ""
+
+#: assets/js/admin.js:2179
+msgid "Unsaved changes"
+msgstr ""
+
+#: assets/js/admin.js:2181
+msgid "Local workspace"
+msgstr ""
+
+#: assets/js/admin.js:2194
+msgid "Dismiss"
+msgstr ""
+
+#: assets/js/admin.js:2213
+msgid "Review your changes before saving."
+msgstr ""
+
+#: assets/js/admin.js:2219
+msgid "Discard changes"
+msgstr ""
+
+#: assets/js/admin.js:2228
+msgid "Save changes"
+msgstr ""
+
+#: blocks/virelo-assistant/editor.js:21
+msgid "Virelo search bar — great in hero or header"
+msgstr ""
+
+#: blocks/virelo-assistant/editor.js:22
+msgid "Ask Virelo button — opens the assistant"
+msgstr ""
+
+#: blocks/virelo-assistant/editor.js:23
+msgid "Full chat panel — embed on any page"
+msgstr ""
+
+#: blocks/virelo-assistant/editor.js:24
+msgid "Floating bubble — page-local launcher"
+msgstr ""
+
+#: blocks/virelo-assistant/editor.js:35
+msgid "Widget layout"
+msgstr ""
+
+#: blocks/virelo-assistant/editor.js:37
+msgid "Type"
+msgstr ""
+
+#: blocks/virelo-assistant/editor.js:40
+msgid "Search bar"
+msgstr ""
+
+#: blocks/virelo-assistant/editor.js:41
+msgid "Button"
+msgstr ""
+
+#: blocks/virelo-assistant/editor.js:42
+msgid "Chat panel"
+msgstr ""
+
+#: blocks/virelo-assistant/editor.js:50
+msgid "Custom label (button / search)"
+msgstr ""
+
+#: blocks/virelo-assistant/block.json
+msgctxt "block title"
+msgid "Virelo"
+msgstr ""
+
+#: blocks/virelo-assistant/block.json
+msgctxt "block description"
+msgid "Add a Virelo search bar, Ask Virelo button, chat panel, or floating bubble anywhere."
+msgstr ""
+
+#: blocks/virelo-assistant/block.json
+msgctxt "block keyword"
+msgid "woocommerce"
+msgstr ""
+
+#: blocks/virelo-assistant/block.json
+msgctxt "block keyword"
+msgid "ai"
+msgstr ""
+
+#: blocks/virelo-assistant/block.json
+msgctxt "block keyword"
+msgid "chat"
+msgstr ""
+
+#: blocks/virelo-assistant/block.json
+msgctxt "block keyword"
+msgid "assistant"
+msgstr ""
+
+#: blocks/virelo-assistant/block.json
+msgctxt "block keyword"
+msgid "search"
+msgstr ""
+
+#: blocks/virelo-assistant/block.json
+msgctxt "block keyword"
+msgid "virelo"
+msgstr ""

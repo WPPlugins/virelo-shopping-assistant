@@ -18,6 +18,8 @@ class Virelo_Hooks {
 	public static function init(): void {
 		add_action( 'woocommerce_new_product', array( __CLASS__, 'queue_reindex' ), 20, 1 );
 		add_action( 'woocommerce_update_product', array( __CLASS__, 'queue_reindex' ), 20, 1 );
+		add_action( 'woocommerce_new_product_variation', array( __CLASS__, 'queue_variation_reindex' ), 20, 1 );
+		add_action( 'woocommerce_variation_set_stock', array( __CLASS__, 'queue_stock_from_product' ), 20, 1 );
 		add_action( 'woocommerce_update_product_variation', array( __CLASS__, 'queue_variation_reindex' ), 20, 1 );
 
 		add_action( 'woocommerce_product_set_stock', array( __CLASS__, 'queue_stock_from_product' ), 20, 1 );
@@ -27,6 +29,7 @@ class Virelo_Hooks {
 		add_action( 'before_delete_post', array( __CLASS__, 'queue_remove' ), 10, 1 );
 		add_action( 'wp_trash_post', array( __CLASS__, 'queue_remove' ), 10, 1 );
 
+		add_action( Virelo_Indexer::ACTION_VARIATIONS, array( 'Virelo_Indexer', 'sync_variations' ), 10, 2 );
 		add_action( Virelo_Indexer::ACTION_REINDEX_BATCH, array( 'Virelo_Indexer', 'process_batch' ), 10, 1 );
 		add_action( Virelo_Indexer::ACTION_INDEX_ONE, array( __CLASS__, 'run_index_one' ), 10, 1 );
 		add_action( Virelo_Indexer::ACTION_REMOVE_ONE, array( __CLASS__, 'run_remove_one' ), 10, 1 );
@@ -47,13 +50,6 @@ class Virelo_Hooks {
 		if ( ! $product_id || ! self::is_product( $product_id ) ) {
 			return;
 		}
-
-		// Debounce rapid successive edits within 30 seconds.
-		$transient = 'virelo_debounce_' . $product_id;
-		if ( get_transient( $transient ) ) {
-			return;
-		}
-		set_transient( $transient, 1, 30 );
 
 		if ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( Virelo_Indexer::ACTION_INDEX_ONE, array( 'product_id' => $product_id ), 'virelo' ) ) {
 			return;
@@ -154,7 +150,7 @@ class Virelo_Hooks {
 	 */
 	public static function queue_remove( $post_id ): void {
 		$post_id = absint( $post_id );
-		if ( ! $post_id || ! self::is_product( $post_id ) ) {
+		if ( ! $post_id || ! in_array( get_post_type( $post_id ), array( 'product', 'product_variation' ), true ) ) {
 			return;
 		}
 
@@ -170,7 +166,7 @@ class Virelo_Hooks {
 	 * @param int $product_id Product ID.
 	 */
 	public static function run_index_one( $product_id ): void {
-		Virelo_Indexer::index_single_product( absint( $product_id ) );
+		Virelo_Indexer::update_stock_fields( absint( $product_id ) );
 	}
 
 	/**
